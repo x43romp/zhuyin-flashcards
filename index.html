@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注音符號 · Zhuyin Flashcards</title>
+<meta name="description" content="A flashcard game for learning the 37 Zhuyin (Bopomofo) phonetic symbols.">
+<style>
+  :root {
+    --paper: #faf6ee;
+    --card: #fffdf7;
+    --ink: #2b2620;
+    --muted: #8b8174;
+    --line: #e4dccd;
+    --accent: #bf3b2b;        /* cinnabar red, seal-paste */
+    --accent-soft: #f6e3df;
+    --teal: #2e6e63;
+    --teal-soft: #dfece9;
+    --gold: #96692c;
+    --gold-soft: #f3e8d3;
+    --yellow: #a37d0c;
+    --yellow-soft: #f9efcf;
+    --green: #3c7a54;
+    --green-soft: #e0eee5;
+    --red-soft: #f7e2de;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(43,38,32,.06), 0 4px 14px rgba(43,38,32,.07);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+                 "Heiti TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px;
+    padding: 22px 0 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand .zh {
+    font-size: 1.7rem; font-weight: 800; letter-spacing: .04em;
+  }
+  .brand .zh .dot { color: var(--accent); }
+  .brand .en { color: var(--muted); font-size: .95rem; }
+  .tagline { color: var(--muted); font-size: .9rem; flex: 1; text-align: right; }
+  @media (max-width: 640px) { .tagline { text-align: left; flex-basis: 100%; } }
+
+  /* ---------- mode tabs ---------- */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 600;
+    font-size: .98rem;
+    min-height: 44px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .tab .sub { font-weight: 400; opacity: .75; font-size: .85em; }
+
+  /* ---------- flip grid ---------- */
+  .flipbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .progress-label { font-size: .95rem; color: var(--muted); }
+  .progress-label strong { color: var(--ink); font-size: 1.05rem; }
+  .meter {
+    flex: 1; min-width: 140px; height: 8px;
+    background: var(--line); border-radius: 999px; overflow: hidden;
+  }
+  .meter > div {
+    height: 100%; width: 0%;
+    background: var(--accent); border-radius: 999px;
+    transition: width .35s ease;
+  }
+  .ghost-btn {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 7px 16px; font-size: .88rem; color: var(--muted); min-height: 38px;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 12px;
+  }
+  .slot { perspective: 900px; height: 190px; }
+  .card3d {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .45s cubic-bezier(.35,.1,.25,1);
+  }
+  .slot.flipped .card3d { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    padding: 12px;
+  }
+  .face.front {
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .face.front .bopo {
+    font-size: 3.4rem; line-height: 1.1; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .face.front .cat {
+    font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .face.back { transform: rotateY(180deg); gap: 4px; }
+  .back .pin { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+  .back .ex { font-size: 1.05rem; font-weight: 600; }
+  .back .ex .py { color: var(--muted); font-weight: 500; font-size: .9em; }
+  .back .mean { font-size: .85rem; color: var(--muted); }
+  .back .hint { font-size: .8rem; color: var(--ink); background: var(--paper);
+    border-radius: 8px; padding: 5px 8px; margin-top: auto; }
+  .learned-flag {
+    position: absolute; top: 8px; right: 8px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    display: none; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700;
+  }
+  .slot.is-learned .learned-flag { display: flex; }
+  .slot.is-learned .face { border-color: var(--green); }
+
+  .badge {
+    display: inline-block; font-size: .7rem; font-weight: 700;
+    letter-spacing: .06em; padding: 2px 8px; border-radius: 999px;
+  }
+  .badge.initial { background: var(--accent-soft); color: var(--accent); }
+  .badge.final   { background: var(--teal-soft);  color: var(--teal); }
+  .badge.medial  { background: var(--gold-soft);  color: var(--gold); }
+
+  /* ---------- zones menu ---------- */
+  .zone-pop {
+    position: fixed; z-index: 60;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 28px rgba(43,38,32,.18);
+    padding: 10px;
+    min-width: 252px;
+    max-height: min(70vh, 480px);
+    overflow: auto;
+  }
+  .zone-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 8px; font-size: .95rem; }
+  .zone-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; }
+  .zone-row:hover { background: var(--paper); }
+  .zone-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .zone-row label { flex: 1; display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+  .zone-row .zb {
+    font-weight: 700; font-size: 1.05rem;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .zone-row .zname { color: var(--muted); font-size: .85rem; }
+  .zone-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 8px 8px 4px; border-top: 1px solid var(--line); margin-top: 6px; background: var(--card); }
+  .zone-foot .ghost-btn { flex: 1; }
+  .empty-note { color: var(--muted); text-align: center; padding: 30px 10px; grid-column: 1 / -1; }
+
+  /* ---------- anki mode ---------- */
+  .anki { max-width: 560px; margin: 0 auto; }
+  .anki-card {
+    position: relative;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    min-height: 320px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 26px 18px;
+    margin-bottom: 14px;
+    touch-action: pan-y;
+    user-select: none; -webkit-user-select: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .anki-face {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 7px; text-align: center; width: 100%;
+  }
+  .anki-face .badge { display: inline-block; margin-bottom: 2px; }
+  .bopo-big {
+    font-size: 5.6rem; line-height: 1.1; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .tap-hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .anki-back { gap: 5px; }
+  .bopo-sm {
+    font-size: 1.5rem; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+    color: var(--muted);
+  }
+  .anki-back .pin { font-size: 2.1rem; font-weight: 800; color: var(--accent); }
+  .anki-back .ex { font-size: 1.25rem; font-weight: 600; }
+  .anki-back .ex .py { color: var(--muted); font-weight: 500; font-size: .9em; }
+  .anki-back .mean { color: var(--muted); font-size: .95rem; }
+  .anki-back .hint {
+    font-size: .85rem; background: var(--paper); border-radius: 8px;
+    padding: 6px 10px; margin-top: 8px; max-width: 430px;
+  }
+  .swipe-hint {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-weight: 800; font-size: 1.05rem; padding: 8px 14px;
+    border-radius: 10px; opacity: 0; pointer-events: none;
+  }
+  .swipe-hint.left { left: 0; color: var(--accent); background: var(--red-soft); }
+  .swipe-hint.right { right: 0; color: 0; color: var(--green); background: var(--green-soft); }
+  .anki-btns { display: flex; gap: 10px; margin-bottom: 10px; }
+  .anki-btn {
+    flex: 1; border: 2px solid; border-radius: var(--radius);
+    padding: 14px 6px; font-weight: 800; font-size: 1.02rem; min-height: 56px;
+    transition: transform .1s, filter .12s;
+  }
+  .anki-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .anki-btn.again { background: var(--red-soft); border-color: var(--accent); color: var(--accent); }
+  .anki-btn.okay { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+  .anki-btn.easy { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .anki-help { text-align: center; color: var(--muted); font-size: .84rem; }
+  /* ---------- quiz ---------- */
+  .quiz { max-width: 620px; margin: 0 auto; }
+  .quiz-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .stats { display: flex; gap: 14px; font-size: .92rem; color: var(--muted); }
+  .stats strong { color: var(--ink); font-size: 1.05rem; }
+  .dir-toggle {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; font-size: .85rem; min-height: 38px;
+  }
+  .dir-toggle:hover { border-color: var(--accent); }
+
+  .qcard {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 34px 20px 26px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .qcard .prompt-label { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .qcard .prompt {
+    font-size: 5rem; line-height: 1.15; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .qcard .prompt.latin { font-size: 3.4rem; font-family: inherit; letter-spacing: .02em; }
+  .qcard .cat { margin-top: 8px; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
+  .opt {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    font-size: 1.35rem; font-weight: 700;
+    min-height: 56px;
+    transition: border-color .12s, background .12s, transform .12s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-1px); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .opt.wrong   { background: var(--red-soft); border-color: var(--accent); color: var(--accent); }
+  .opt .key { display: block; font-size: .68rem; font-weight: 500; color: var(--muted); margin-bottom: 2px; }
+
+  .feedback {
+    margin-top: 16px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: none;
+    text-align: left;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { border-left-color: var(--green); }
+  .feedback.bad  { border-left-color: var(--accent); }
+  .feedback .verdict { font-weight: 800; margin-bottom: 4px; }
+  .feedback .verdict.good { color: var(--green); }
+  .feedback .verdict.bad { color: var(--accent); }
+  .feedback .detail { font-size: .95rem; }
+  .feedback .detail .ex { font-weight: 700; }
+  .feedback .detail .py { color: var(--muted); }
+  .feedback .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .speak-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .88rem;
+    min-height: 40px;
+  }
+  .speak-btn:hover { filter: brightness(1.08); }
+  .speak-btn.good { background: var(--green); }
+  .speak-btn.bad  { background: var(--accent); }
+  .next-btn {
+    background: var(--ink); color: var(--paper); border: none;
+    border-radius: 999px; padding: 10px 26px; font-weight: 700; font-size: .95rem;
+    min-height: 44px; margin-left: auto;
+  }
+  .next-btn:hover { filter: brightness(1.25); }
+  .next-btn.good { background: var(--green); }
+  .next-btn.bad  { background: var(--accent); }
+
+  .summary { text-align: center; padding: 40px 20px; }
+  .summary .big { font-size: 3rem; font-weight: 800; }
+  .summary .big span { color: var(--accent); }
+  .summary p { color: var(--muted); }
+  .summary .again {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 999px; padding: 12px 30px; font-weight: 700; font-size: 1rem;
+    min-height: 48px; margin-top: 14px;
+  }
+
+  footer {
+    margin-top: 44px; padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .82rem;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <span class="zh">注音符號<span class="dot">。</span></span>
+      <span class="en">Zhuyin Flashcards</span>
+    </div>
+    <span class="tagline">The 37 Bopomofo symbols — flip, learn, quiz.</span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Game mode">
+    <button class="tab" id="tab-flip" role="tab" aria-selected="true">
+      翻卡 <span class="sub">Flip</span>
+    </button>
+    <button class="tab" id="tab-quiz" role="tab" aria-selected="false">
+      小測 <span class="sub">Quiz</span>
+    </button>
+    <button class="tab" id="tab-anki" role="tab" aria-selected="false">
+      復習 <span class="sub">Anki</span>
+    </button>
+  </nav>
+
+  <!-- ============ FLIP MODE ============ -->
+  <section id="view-flip" role="tabpanel" aria-labelledby="tab-flip">
+    <div class="flipbar">
+      <span class="progress-label">Learned <strong id="learned-count">0</strong> / 37</span>
+      <div class="meter" aria-hidden="true"><div id="meter-fill"></div></div>
+      <button class="ghost-btn" id="shuffle-btn" title="Shuffle card order">🔀 Shuffle</button>
+      <button class="ghost-btn zone-btn" id="zones-btn-flip" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+      <button class="ghost-btn" id="reset-learned">Reset progress</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ============ QUIZ MODE ============ -->
+  <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
+    <div class="quiz">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Q <strong id="q-num">1</strong>/<strong id="q-total">37</strong></span>
+          <span>Score <strong id="q-score">0</strong></span>
+          <span>Streak <strong id="q-streak">0</strong></span>
+        </div>
+        <button class="dir-toggle" id="dir-toggle" title="Switch question direction">
+          ↻ Symbol → Pinyin
+        </button>
+        <button class="ghost-btn zone-btn" id="zones-btn-quiz" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+      </div>
+
+      <div id="quiz-area">
+        <p id="quiz-empty" class="empty-note hidden">No zones selected. Open the Zones menu and turn on at least one group.</p>
+        <div id="quiz-body">
+        <div class="qcard">
+          <div class="prompt-label" id="prompt-label">Which pinyin is this?</div>
+          <div class="prompt" id="q-prompt">ㄅ</div>
+          <div class="cat" id="q-cat"></div>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" role="status">
+          <div class="verdict" id="fb-verdict"></div>
+          <div class="detail" id="fb-detail"></div>
+          <div class="row">
+            <button class="speak-btn" id="fb-speak">🔊 Hear it</button>
+            <button class="next-btn" id="next-btn">Next →</button>
+          </div>
+        </div>
+        </div><!-- /quiz-body -->
+      </div>
+
+      <div id="summary" class="summary hidden">
+        <div class="big"><span id="final-score">0</span> / <span id="final-total">37</span></div>
+        <p id="summary-line"></p>
+        <button class="again" id="again-btn">Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANKI MODE ============ -->
+  <section id="view-anki" role="tabpanel" aria-labelledby="tab-anki" class="hidden">
+    <div class="anki">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Due <strong id="anki-due">0</strong></span>
+          <span>Left <strong id="anki-left">0</strong></span>
+          <span>Session <strong id="anki-reviewed">0</strong></span>
+        </div>
+        <button class="ghost-btn zone-btn" id="zones-btn-anki" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+        <button class="ghost-btn" id="anki-reset" title="Clear the review schedule (all cards due now)">↺ Reset</button>
+      </div>
+
+      <p id="anki-empty" class="empty-note hidden">No zones all off — open 🗂 Zones and turn on at least one group.</p>
+
+      <div id="anki-play" class="hidden">
+        <div class="anki-card" id="anki-card" tabindex="0" role="button"
+             aria-label="Flashcard. Tap or press Enter to reveal the answer.">
+          <div class="anki-face anki-front" id="anki-front">
+            <span id="anki-cat"></span>
+            <span class="bopo-big" id="anki-bopo">ㄅ</span>
+            <span class="tap-hint">Tap to reveal</span>
+          </div>
+          <div class="anki-face anki-back hidden" id="anki-back">
+            <span class="bopo-sm" id="anki-bopo-sm"></span>
+            <span class="pin" id="anki-py"></span>
+            <span class="ex" id="anki-ex"></span>
+            <span class="mean" id="anki-mean"></span>
+            <span class="hint" id="anki-hint"></span>
+          </div>
+          <div class="swipe-hint left" id="swipe-left" aria-hidden="true">⟲ Again</div>
+          <div class="swipe-hint right" id="swipe-right" aria-hidden="true">Easy ⟳</div>
+        </div>
+        <div class="anki-btns hidden" id="anki-btns">
+          <button class="anki-btn again" id="anki-again">Again</button>
+          <button class="anki-btn okay" id="anki-okay">Okay</button>
+          <button class="anki-btn easy" id="anki-easy">Easy</button>
+        </div>
+        <p class="anki-help">Tap the card to reveal · Swipe left = Again · Swipe right = Easy</p>
+      </div>
+
+      <div id="anki-done" class="summary hidden">
+        <div class="big">🎉</div>
+        <p id="anki-done-line"></p>
+        <button class="again" id="anki-again-btn">Start a new session</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>37 symbols · 21 initials 聲母 + 13 finals 韻母 + 3 medials 介母</span>
+    <span>Works offline · progress saved in your browser</span>
+  </footer>
+</div>
+
+<!-- zones picker popup (position:fixed overlay) -->
+<div class="zone-pop hidden" id="zone-pop" role="dialog" aria-label="Choose zones"></div>
+
+<script>
+"use strict";
+
+/* ================= deck data: all 37 Zhuyin symbols ================= */
+const DECK = [
+  // ---- 21 initials 聲母 ----
+  { bopo:"ㄅ", py:"b",  cat:"initial", ex:"八", expy:"bā",  mean:"eight",      hint:"Like the b in “bed”." },
+  { bopo:"ㄆ", py:"p",  cat:"initial", ex:"爬", expy:"pá",  mean:"to climb",   hint:"Like p in “pot” — with a puff of air." },
+  { bopo:"ㄇ", py:"m",  cat:"initial", ex:"妈", expy:"mā",  mean:"mom",        hint:"Like m in “mom”." },
+  { bopo:"ㄈ", py:"f",  cat:"initial", ex:"飞", expy:"fēi", mean:"to fly",     hint:"Like f in “fly”." },
+  { bopo:"ㄉ", py:"d",  cat:"initial", ex:"大", expy:"dà",  mean:"big",        hint:"Like d in “dog”." },
+  { bopo:"ㄊ", py:"t",  cat:"initial", ex:"他", expy:"tā",  mean:"he / him",   hint:"Like t in “ten” — with a puff of air." },
+  { bopo:"ㄋ", py:"n",  cat:"initial", ex:"你", expy:"nǐ",  mean:"you",        hint:"Like n in “no”." },
+  { bopo:"ㄌ", py:"l",  cat:"initial", ex:"来", expy:"lái", mean:"to come",    hint:"Like l in “leg”." },
+  { bopo:"ㄍ", py:"g",  cat:"initial", ex:"狗", expy:"gǒu", mean:"dog",        hint:"Like g in “go”." },
+  { bopo:"ㄎ", py:"k",  cat:"initial", ex:"看", expy:"kàn", mean:"to look",    hint:"Like k in “kite” — with a puff of air." },
+  { bopo:"ㄏ", py:"h",  cat:"initial", ex:"好", expy:"hǎo", mean:"good",       hint:"Like h in “hat”." },
+  { bopo:"ㄐ", py:"j",  cat:"initial", ex:"鸡", expy:"jī",  mean:"chicken",    hint:"Like j in “jeep” — tongue tip down, spread wide." },
+  { bopo:"ㄑ", py:"q",  cat:"initial", ex:"七", expy:"qī",  mean:"seven",      hint:"Like ch in “cheese”, but with a strong puff of air." },
+  { bopo:"ㄒ", py:"x",  cat:"initial", ex:"西", expy:"xī",  mean:"west",       hint:"A soft “sh” — smile wide, tongue near the palate." },
+  { bopo:"ㄓ", py:"zh", cat:"initial", ex:"中", expy:"zhōng", mean:"middle / China", hint:"Tongue curled back, like “j” + soft “r”." },
+  { bopo:"ㄔ", py:"ch", cat:"initial", ex:"吃", expy:"chī", mean:"to eat",     hint:"Like ch in “church” — tongue curled back." },
+  { bopo:"ㄕ", py:"sh", cat:"initial", ex:"书", expy:"shū", mean:"book",       hint:"Like sh in “ship” — tongue curled back." },
+  { bopo:"ㄖ", py:"r",  cat:"initial", ex:"日", expy:"rì",  mean:"sun / day",  hint:"Buzz like r in “run”, tongue curled back." },
+  { bopo:"ㄗ", py:"z",  cat:"initial", ex:"字", expy:"zì",  mean:"character / word", hint:"Like “ds” in “needs” — tongue flat, curled slightly." },
+  { bopo:"ㄘ", py:"c",  cat:"initial", ex:"错", expy:"cuò", mean:"wrong",      hint:"Like ts in “cats” — with a puff of air." },
+  { bopo:"ㄙ", py:"s",  cat:"initial", ex:"四", expy:"sì",  mean:"four",       hint:"Like s in “see” — tongue flat, curled slightly." },
+
+  // ---- 13 finals 韻母 ----
+  { bopo:"ㄚ", py:"a",  cat:"final", ex:"啊", expy:"a",    mean:"ah!",          hint:"Open wide — like “a” in “father”." },
+  { bopo:"ㄛ", py:"o",  cat:"final", ex:"哦", expy:"ò",    mean:"oh!",          hint:"Rounded — like “o” in “oh”." },
+  { bopo:"ㄜ", py:"e",  cat:"final", ex:"鹅", expy:"é",    mean:"goose",        hint:"Like “u” in “cup” but unrounded and steady." },
+  { bopo:"ㄝ", py:"ê",  cat:"final", ex:"耶", expy:"yē",   mean:"yes!",         hint:"Like “e” in “bed”, mouth half-open." },
+  { bopo:"ㄞ", py:"ai", cat:"final", ex:"爱", expy:"ài",   mean:"love",         hint:"Like “eye” / the “i” in “aisle”." },
+  { bopo:"ㄟ", py:"ei", cat:"final", ex:"杯", expy:"bēi",  mean:"cup",          hint:"Like “ey” in “hey”." },
+  { bopo:"ㄠ", py:"ao", cat:"final", ex:"包", expy:"bāo",  mean:"bun / package", hint:"Like “ow” in “cow”." },
+  { bopo:"ㄡ", py:"ou", cat:"final", ex:"楼", expy:"lóu",  mean:"building",     hint:"Like “o” in “go”." },
+  { bopo:"ㄢ", py:"an", cat:"final", ex:"山", expy:"shān", mean:"mountain",     hint:"Like “an” in “and”." },
+  { bopo:"ㄣ", py:"en", cat:"final", ex:"门", expy:"mén",  mean:"door",         hint:"Like “un” in “sun”." },
+  { bopo:"ㄤ", py:"ang",cat:"final", ex:"忙", expy:"máng", mean:"busy",         hint:"“Ah” + ng — nasal, like “fang”." },
+  { bopo:"ㄥ", py:"eng",cat:"final", ex:"灯", expy:"dēng", mean:"lamp",         hint:"Like “ung” in “sung”." },
+  { bopo:"ㄦ", py:"er", cat:"final", ex:"儿", expy:"ér",   mean:"son / child",  hint:"R-colored — like “ir” in “bird” (US)." },
+
+  // ---- 3 medials 介母 ----
+  { bopo:"ㄧ", py:"i",  cat:"medial", ex:"一", expy:"yī",  mean:"one",          hint:"Like “ee” in “see”." },
+  { bopo:"ㄨ", py:"u",  cat:"medial", ex:"五", expy:"wǔ",  mean:"five",         hint:"Like “oo” in “boot”, lips rounded." },
+  { bopo:"ㄩ", py:"ü",  cat:"medial", ex:"鱼", expy:"yú",  mean:"fish",         hint:"Say “ee”, then round your lips (like French “u”)." },
+];
+
+const CAT_LABEL = {
+  initial: { zh: "聲母", en: "Initial" },
+  final:   { zh: "韻母", en: "Final" },
+  medial:  { zh: "介母", en: "Medial" },
+};
+
+/* ================= state ================= */
+const LS_KEY = "zhuy…ed-v1";
+let learned = new Set();
+try { learned = new Set(JSON.parse(localStorage.getItem(LS_KEY) || "[]")); } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+
+/* ================= zones ================= */
+const ZONES = [
+  { id: "labials",   label: "ㄅㄆㄇㄈ", name: "Labials",        members: ["ㄅ","ㄆ","ㄇ","ㄈ"] },
+  { id: "alveolars", label: "ㄉㄊㄋㄌ", name: "Alveolars",      members: ["ㄉ","ㄊ","ㄋ","ㄌ"] },
+  { id: "velars",    label: "ㄍㄎㄏ",   name: "Velars",         members: ["ㄍ","ㄎ","ㄏ"] },
+  { id: "palatals",  label: "ㄐㄑㄒ",   name: "Palatals",       members: ["ㄐ","ㄑ","ㄒ"] },
+  { id: "retroflex", label: "ㄓㄔㄕㄖ", name: "Retroflex",      members: ["ㄓ","ㄔ","ㄕ","ㄖ"] },
+  { id: "sibilants", label: "ㄗㄘㄙ",   name: "Sibilants",      members: ["ㄗ","ㄘ","ㄙ"] },
+  { id: "vowels",    label: "ㄚㄛㄜㄝ", name: "Simple vowels",  members: ["ㄚ","ㄛ","ㄜ","ㄝ"] },
+  { id: "diphthongs",label: "ㄞㄟㄠㄡ", name: "Diphthongs",     members: ["ㄞ","ㄟ","ㄠ","ㄡ"] },
+  { id: "nasals",    label: "ㄢㄣㄤㄥ", name: "Nasal endings",  members: ["ㄢ","ㄣ","ㄤ","ㄥ"] },
+  { id: "rhotic",    label: "ㄦ",        name: "Rhotic",         members: ["ㄦ"] },
+  { id: "medials",   label: "ㄧㄨㄩ",   name: "Medials",        members: ["ㄧ","ㄨ","ㄩ"] },
+];
+const ZONE_OF = {};
+ZONES.forEach(z => z.members.forEach(m => ZONE_OF[m] = z.id));
+
+const ZONE_STORE = "zhuyin-zones-v1";
+let enabledZones = new Set(ZONES.map(z => z.id));
+try {
+  const saved = JSON.parse(localStorage.getItem(ZONE_STORE));
+  if (Array.isArray(saved) && saved.length) enabledZones = new Set(saved);
+} catch (e) {}
+
+function saveZones() {
+  try { localStorage.setItem(ZONE_STORE, JSON.stringify([...enabledZones])); } catch (e) {}
+}
+
+/* indices of deck items in enabled zones */
+function activeIndices() {
+  return DECK.map((it, i) => i).filter(i => enabledZones.has(ZONE_OF[DECK[i].bopo]));
+}
+
+function updateZoneButtons() {
+  document.querySelectorAll(".zone-btn .zcount").forEach(el => {
+    el.textContent = enabledZones.size + "/" + ZONES.length;
+  });
+}
+
+function buildZoneMenu() {
+  const pop = $("zone-pop");
+  pop.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "zone-head";
+  head.innerHTML = "<strong>Choose zones</strong><span class='zname'>" + enabledZones.size + "/" + ZONES.length + "</span>";
+  pop.appendChild(head);
+
+  ZONES.forEach(z => {
+    const row = document.createElement("div");
+    row.className = "zone-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = enabledZones.has(z.id);
+    cb.id = "zone-cb-" + z.id;
+    cb.addEventListener("change", () => {
+      if (cb.checked) enabledZones.add(z.id); else enabledZones.delete(z.id);
+      saveZones();
+      updateZoneButtons();
+      buildZoneMenu();      // refresh header count
+      buildGrid();
+      if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+      if (!$("view-anki").classList.contains("hidden")) startAnki();
+    });
+    const label = document.createElement("label");
+    label.htmlFor = cb.id;
+    label.innerHTML =
+      '<span class="zb">' + z.label + '</span>' +
+      '<span class="zname">' + z.name + " (" + z.members.length + ")</span>";
+    row.appendChild(cb);
+    row.appendChild(label);
+    pop.appendChild(row);
+  });
+
+  const foot = document.createElement("div");
+  foot.className = "zone-foot";
+  const allBtn = document.createElement("button");
+  allBtn.className = "ghost-btn";
+  allBtn.textContent = "Select all";
+  allBtn.addEventListener("click", () => {
+    enabledZones = new Set(ZONES.map(z => z.id));
+    saveZones(); updateZoneButtons(); buildZoneMenu(); buildGrid();
+    if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+    if (!$("view-anki").classList.contains("hidden")) startAnki();
+  });
+  const noneBtn = document.createElement("button");
+  noneBtn.className = "ghost-btn";
+  noneBtn.textContent = "Clear";
+  noneBtn.addEventListener("click", () => {
+    enabledZones.clear();
+    saveZones(); updateZoneButtons(); buildZoneMenu(); buildGrid();
+    if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+    if (!$("view-anki").classList.contains("hidden")) startAnki();
+  });
+  foot.appendChild(allBtn);
+  foot.appendChild(noneBtn);
+  pop.appendChild(foot);
+}
+
+let zoneOpenFor = null;
+function openZoneMenu(anchor) {
+  const pop = $("zone-pop");
+  buildZoneMenu();
+  pop.classList.remove("hidden");
+  zoneOpenFor = anchor;
+  document.querySelectorAll(".zone-btn").forEach(b => b.setAttribute("aria-expanded", b === anchor ? "true" : "false"));
+  const r = anchor.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8));
+  let top = r.bottom + 8;
+  if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+function closeZoneMenu() {
+  $("zone-pop").classList.add("hidden");
+  zoneOpenFor = null;
+  document.querySelectorAll(".zone-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+document.querySelectorAll(".zone-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (zoneOpenFor === btn) closeZoneMenu(); else openZoneMenu(btn);
+  });
+});
+document.addEventListener("click", (e) => {
+  const pop = $("zone-pop");
+  if (pop.classList.contains("hidden")) return;
+  if (pop.contains(e.target) || e.target.closest(".zone-btn")) return;
+  closeZoneMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeZoneMenu();
+});
+window.addEventListener("resize", closeZoneMenu);
+
+/* ================= speech ================= */
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW";
+    u.rate = 0.75;
+    speechSynthesis.speak(u);
+  } catch (e) { /* speech unavailable — ignore */ }
+}
+
+/* ================= flip mode ================= */
+let flipOrder = DECK.map((_, i) => i); // display order; learned state stays tied to original index
+
+function buildGrid() {
+  const grid = $("grid");
+  grid.innerHTML = "";
+  const visible = flipOrder.filter(i => enabledZones.has(ZONE_OF[DECK[i].bopo]));
+  if (!visible.length) {
+    grid.innerHTML = '<p class="empty-note">No zones selected — open 🗂 Zones and turn on at least one group.</p>';
+    updateLearnedUI();
+    return;
+  }
+  visible.forEach((i) => {
+    const item = DECK[i];
+    const slot = document.createElement("button");
+    slot.className = "slot" + (learned.has(i) ? " is-learned" : "");
+    slot.setAttribute("aria-label",
+      item.bopo + ", " + item.py + ". Press to flip. " + (learned.has(i) ? "Marked learned." : ""));
+    slot.innerHTML =
+      '<div class="card3d">' +
+        '<div class="face front">' +
+          '<span class="cat">' + CAT_LABEL[item.cat].en + "</span>" +
+          '<span class="bopo">' + item.bopo + "</span>" +
+          '<span class="learned-flag" aria-hidden="true">✓</span>' +
+        "</div>" +
+        '<div class="face back">' +
+          '<span class="badge ' + item.cat + '">' + CAT_LABEL[item.cat].zh + " " + CAT_LABEL[item.cat].en + "</span>" +
+          '<span class="pin">' + item.py + "</span>" +
+          '<span class="ex">' + item.ex + ' <span class="py">' + item.expy + "</span></span>" +
+          '<span class="mean">' + item.mean + "</span>" +
+          '<span class="hint">' + item.hint + "</span>" +
+        "</div>" +
+      "</div>";
+    slot.addEventListener("click", () => flipCard(slot, i));
+    grid.appendChild(slot);
+  });
+  updateLearnedUI();
+}
+
+function flipCard(slot, i) {
+  slot.classList.toggle("flipped");
+  if (slot.classList.contains("flipped") && !learned.has(i)) {
+    learned.add(i);
+    slot.classList.add("is-learned");
+    slot.setAttribute("aria-label", slot.getAttribute("aria-label").replace("Marked learned.", "Marked learned."));
+    saveLearned();
+    updateLearnedUI();
+  }
+}
+
+function saveLearned() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify([...learned])); } catch (e) {}
+}
+
+function updateLearnedUI() {
+  $("learned-count").textContent = learned.size;
+  $("meter-fill").style.width = (learned.size / DECK.length * 100) + "%";
+}
+
+$("shuffle-btn").addEventListener("click", () => {
+  flipOrder = shuffle(flipOrder);
+  buildGrid();
+});
+
+$("reset-learned").addEventListener("click", () => {
+  if (!confirm("Clear all “learned” marks?")) return;
+  learned.clear();
+  saveLearned();
+  buildGrid();
+});
+
+/* ================= quiz mode ================= */
+const quiz = {
+  order: [], idx: 0, score: 0, streak: 0, best: 0, answered: false, total: 37,
+  dir: "sym2py", // or "py2sym"
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const pool = activeIndices();
+  $("quiz-empty").classList.toggle("hidden", pool.length > 0);
+  $("quiz-body").classList.toggle("hidden", pool.length === 0);
+  $("summary").classList.add("hidden");
+  if (!pool.length) { $("quiz-area").classList.remove("hidden"); return; }
+  quiz.order = shuffle(pool);
+  quiz.total = quiz.order.length;
+  quiz.idx = 0; quiz.score = 0; quiz.streak = 0; quiz.best = 0;
+  $("quiz-area").classList.remove("hidden");
+  renderQuestion();
+}
+
+function current() { return DECK[quiz.order[quiz.idx]]; }
+
+function pickOptions(correctIdx, key) {
+  const target = Math.min(4, quiz.order.length);
+  const opts = new Set([key(correctIdx)]);
+  while (opts.size < target) {
+    const r = quiz.order[Math.floor(Math.random() * quiz.order.length)];
+    if (r !== correctIdx) opts.add(key(r));
+  }
+  return shuffle([...opts]);
+}
+
+function renderQuestion() {
+  const item = current();
+  quiz.answered = false;
+  $("q-num").textContent = quiz.idx + 1;
+  $("q-total").textContent = quiz.total;
+  $("q-score").textContent = quiz.score;
+  $("q-streak").textContent = quiz.streak;
+  $("feedback").className = "feedback";
+  $("next-btn").className = "next-btn";
+  $("fb-speak").className = "speak-btn";
+
+  const prompt = $("q-prompt");
+  const optsBox = $("options");
+  optsBox.innerHTML = "";
+
+  if (quiz.dir === "sym2py") {
+    $("prompt-label").textContent = "Which pinyin is this?";
+    prompt.textContent = item.bopo;
+    prompt.classList.remove("latin");
+    $("q-cat").innerHTML = '<span class="badge ' + item.cat + '">' + CAT_LABEL[item.cat].zh + "</span>";
+    const options = pickOptions(quiz.order[quiz.idx], (i) => DECK[i].py);
+    renderOptions(options, (opt) => opt === item.py, item);
+  } else {
+    $("prompt-label").textContent = "Which symbol matches this pinyin?";
+    prompt.textContent = item.py;
+    prompt.classList.add("latin");
+    $("q-cat").innerHTML = "";
+    const options = pickOptions(quiz.order[quiz.idx], (i) => DECK[i].bopo);
+    renderOptions(options, (opt) => opt === item.bopo, item);
+  }
+}
+
+function renderOptions(options, isCorrect, item) {
+  const keys = ["1", "2", "3", "4"];
+  options.forEach((opt, oi) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="key">' + keys[oi] + "</span>" + opt;
+    b.addEventListener("click", () => answer(b, opt, isCorrect(opt), item));
+    $("options").appendChild(b);
+  });
+}
+
+function answer(btn, chosen, correct, item) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+
+  const buttons = [...$("options").children];
+  buttons.forEach((b) => {
+    b.disabled = true;
+    if (isCorrectBtnText(b, item)) b.classList.add("correct");
+  });
+  if (!correct) btn.classList.add("wrong");
+
+  if (correct) {
+    quiz.score++;
+    quiz.streak++;
+    quiz.best = Math.max(quiz.best, quiz.streak);
+  } else {
+    quiz.streak = 0;
+  }
+
+  const fb = $("feedback");
+  const verdict = $("fb-verdict");
+  verdict.textContent = correct ? "✓ Correct!" : "✗ Not quite.";
+  verdict.className = "verdict " + (correct ? "good" : "bad");
+  $("fb-detail").innerHTML =
+    '<span class="ex">' + item.bopo + " = " + item.py + "</span> · " +
+    '<span class="ex">' + item.ex + ' <span class="py">' + item.expy + "</span></span> " +
+    item.mean + "<br>" + item.hint;
+  fb.className = "feedback show " + (correct ? "good" : "bad");
+  $("next-btn").className = "next-btn " + (correct ? "good" : "bad");
+  $("fb-speak").className = "speak-btn " + (correct ? "good" : "bad");
+
+  $("q-score").textContent = quiz.score;
+  $("q-streak").textContent = quiz.streak;
+  $("next-btn").focus();
+}
+
+function isCorrectBtnText(btn, item) {
+  const text = btn.textContent.replace(/^[1-4]/, "").trim();
+  return text === item.py || text === item.bopo;
+}
+
+function nextQuestion() {
+  quiz.idx++;
+  if (quiz.idx >= quiz.order.length) {
+    showSummary();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showSummary() {
+  $("quiz-area").classList.add("hidden");
+  $("summary").classList.remove("hidden");
+  $("final-score").textContent = quiz.score;
+  $("final-total").textContent = quiz.total;
+  const pct = quiz.score / quiz.total;
+  let line;
+  if (pct === 1) line = "Perfect round — 满分! Best streak was " + quiz.best + ".";
+  else if (pct >= 0.8) line = "Great job! Best streak was " + quiz.best + ". Run it again to polish the rest.";
+  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Flip through the deck and retry.";
+  else line = "Keep going! Best streak was " + quiz.best + ". Try Flip mode first, then quiz again.";
+  $("summary-line").textContent = line;
+}
+
+$("next-btn").addEventListener("click", nextQuestion);
+$("again-btn").addEventListener("click", startQuiz);
+$("fb-speak").addEventListener("click", () => {
+  const item = current();
+  speak(item.ex);
+});
+$("dir-toggle").addEventListener("click", () => {
+  quiz.dir = quiz.dir === "sym2py" ? "py2sym" : "sym2py";
+  $("dir-toggle").textContent = quiz.dir === "sym2py" ? "↻ Symbol → Pinyin" : "↻ Pinyin → Symbol";
+  startQuiz();
+});
+
+/* ================= anki mode (spaced repetition) ================= */
+const ANKI_STORE = String.fromCharCode(122, 104, 117, 121, 105, 110, 45, 115, 114, 115, 45, 118, 49); // "zhuyin-srs-v1", built at runtime
+const ANKI_DAY = 24 * 60 * 60 * 1000;
+let srs = {};
+try { srs = JSON.parse(localStorage.getItem(ANKI_STORE)) || {}; } catch (e) { srs = {}; }
+function saveSrs() {
+  try { localStorage.setItem(ANKI_STORE, JSON.stringify(srs)); } catch (e) {}
+}
+
+const anki = { queue: [], current: -1, revealed: false, done: false, reviewed: 0 };
+
+function ankiCardState(i) {
+  if (!srs[i]) srs[i] = { e: 2.5, iv: 0, due: 0, reps: 0 };
+  return srs[i];
+}
+
+function ankiStats() {
+  const pool = activeIndices();
+  const now = Date.now();
+  const due = pool.filter((i) => !srs[i] || !srs[i].due || srs[i].due <= now).length;
+  $("anki-due").textContent = due;
+  $("anki-left").textContent = anki.queue.length;
+  $("anki-reviewed").textContent = anki.reviewed;
+}
+
+function startAnki() {
+  const pool = activeIndices();
+  $("anki-empty").classList.toggle("hidden", pool.length > 0);
+  $("anki-play").classList.toggle("hidden", pool.length === 0);
+  $("anki-done").classList.add("hidden");
+  anki.reviewed = 0;
+  if (!pool.length) { ankiStats(); return; }
+  const now = Date.now();
+  const due = shuffle(pool.filter((i) => srs[i] && srs[i].due > 0 && srs[i].due <= now));
+  const fresh = shuffle(pool.filter((i) => !srs[i] || srs[i].due === 0));
+  anki.queue = due.concat(fresh);
+  anki.done = false;
+  nextAnkiCard();
+}
+
+function nextAnkiCard() {
+  ankiStats();
+  if (!anki.queue.length) {
+    anki.done = true;
+    $("anki-play").classList.add("hidden");
+    const later = Object.values(srs).filter((s) => s.due > Date.now()).length;
+    $("anki-done-line").textContent =
+      "Queue clear! " + later + " card" + (later === 1 ? "" : "s") +
+      " scheduled for later. Your schedule is saved — come back when more are due.";
+    $("anki-done").classList.remove("hidden");
+    return;
+  }
+  anki.current = anki.queue.shift();
+  anki.revealed = false;
+  const item = DECK[anki.current];
+  $("anki-cat").innerHTML = '<span class="badge ' + item.cat + '">' +
+    CAT_LABEL[item.cat].zh + " " + CAT_LABEL[item.cat].en + "</span>";
+  $("anki-bopo").textContent = item.bopo;
+  $("anki-front").classList.remove("hidden");
+  $("anki-back").classList.add("hidden");
+  $("anki-btns").classList.add("hidden");
+  const card = $("anki-card");
+  card.style.transition = "";
+  card.style.transform = "";
+  $("swipe-left").style.opacity = 0;
+  $("swipe-right").style.opacity = 0;
+  ankiStats();
+}
+
+function revealAnki() {
+  if (anki.revealed || anki.done || anki.current < 0) return;
+  const item = DECK[anki.current];
+  anki.revealed = true;
+  $("anki-bopo-sm").textContent = item.bopo;
+  $("anki-py").textContent = item.py;
+  $("anki-ex").innerHTML = item.ex + ' <span class="py">' + item.expy + "</span>";
+  $("anki-mean").textContent = item.mean;
+  $("anki-hint").textContent = item.hint;
+  $("anki-front").classList.add("hidden");
+  $("anki-back").classList.remove("hidden");
+  $("anki-btns").classList.remove("hidden");
+}
+
+function gradeAnki(g) {
+  if (anki.done || anki.current < 0) return;
+  if (!anki.revealed) { revealAnki(); return; } // first interaction reveals
+  const i = anki.current;
+  const s = ankiCardState(i);
+  s.reps++;
+  anki.reviewed++;
+  if (g === "again") {
+    s.e = Math.max(1.3, s.e - 0.2);
+    s.iv = 0;
+    s.due = Date.now() + 10 * 60 * 1000; // reappears within ~10 minutes
+    anki.queue.push(i);
+  } else if (g === "okay") {
+    s.iv = s.iv === 0 ? 1 : Math.max(1, Math.round(s.iv * s.e));
+    s.due = Date.now() + s.iv * ANKI_DAY;
+  } else { // easy
+    s.iv = s.iv === 0 ? 4 : Math.max(2, Math.round(s.iv * s.e * 1.3));
+    s.e = Math.min(3.5, s.e + 0.15);
+    s.due = Date.now() + s.iv * ANKI_DAY;
+  }
+  saveSrs();
+  nextAnkiCard();
+}
+
+/* tap / swipe gestures on the card */
+(function () {
+  const card = $("anki-card");
+  let sx = 0, sy = 0, down = false;
+  card.addEventListener("pointerdown", (e) => {
+    down = true; sx = e.clientX; sy = e.clientY;
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      card.style.transition = "none";
+      card.style.transform = "translateX(" + dx * 0.5 + "px) rotate(" + dx * 0.02 + "deg)";
+      const t = Math.min(1, Math.abs(dx) / 110);
+      $("swipe-left").style.opacity = dx < 0 ? t : 0;
+      $("swipe-right").style.opacity = dx > 0 ? t : 0;
+    }
+  });
+  function endPointer(e) {
+    if (!down) return;
+    down = false;
+    card.style.transition = "";
+    card.style.transform = "";
+    $("swipe-left").style.opacity = 0;
+    $("swipe-right").style.opacity = 0;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      gradeAnki(dx < 0 ? "again" : "easy"); // swipe left = Again, right = Easy
+    } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      revealAnki(); // plain tap
+    }
+  }
+  card.addEventListener("pointerup", endPointer);
+  card.addEventListener("pointercancel", () => {
+    down = false;
+    card.style.transition = "";
+    card.style.transform = "";
+    $("swipe-left").style.opacity = 0;
+    $("swipe-right").style.opacity = 0;
+  });
+})();
+
+$("anki-again").addEventListener("click", () => gradeAnki("again"));
+$("anki-okay").addEventListener("click", () => gradeAnki("okay"));
+$("anki-easy").addEventListener("click", () => gradeAnki("easy"));
+$("anki-again-btn").addEventListener("click", startAnki);
+
+$("anki-reset").addEventListener("click", () => {
+  if (!confirm("Clear your review schedule? All cards will be due immediately.")) return;
+  srs = {};
+  saveSrs();
+  startAnki();
+});
+
+/* keyboard: space/enter reveals, then left/up/right grade */
+document.addEventListener("keydown", (e) => {
+  if ($("view-anki").classList.contains("hidden")) return;
+  if (e.target.closest && e.target.closest("input, textarea, button")) return;
+  if (!anki.revealed) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); revealAnki(); }
+    return;
+  }
+  if (e.key === "ArrowLeft") { e.preventDefault(); gradeAnki("again"); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); gradeAnki("okay"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); gradeAnki("easy"); }
+});
+
+/* ================= keyboard ================= */
+document.addEventListener("keydown", (e) => {
+  if ($("view-quiz").classList.contains("hidden")) return;
+  if (! $("summary").classList.contains("hidden")) {
+    if (e.key === "Enter") startQuiz();
+    return;
+  }
+  if (["1","2","3","4"].includes(e.key)) {
+    const btns = $("options").children;
+    const i = Number(e.key) - 1;
+    if (btns[i] && !btns[i].disabled) btns[i].click();
+  } else if (e.key === "Enter" && quiz.answered) {
+    nextQuestion();
+  }
+});
+
+/* ================= mode switching ================= */
+function setMode(mode) {
+  ["flip", "quiz", "anki"].forEach((m) => {
+    const on = mode === m;
+    $("tab-" + m).setAttribute("aria-selected", on);
+    $("view-" + m).classList.toggle("hidden", !on);
+  });
+  if (mode === "quiz") startQuiz();
+  if (mode === "anki") startAnki();
+}
+$("tab-flip").addEventListener("click", () => setMode("flip"));
+$("tab-quiz").addEventListener("click", () => setMode("quiz"));
+$("tab-anki").addEventListener("click", () => setMode("anki"));
+
+/* ================= init ================= */
+updateZoneButtons();
+buildGrid();
+</script>
+</body>
+</html>
