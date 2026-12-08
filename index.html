@@ -248,6 +248,92 @@
   .anki-btn.okay { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
   .anki-btn.easy { background: var(--green-soft); border-color: var(--green); color: var(--green); }
   .anki-help { text-align: center; color: var(--muted); font-size: .84rem; }
+
+  /* ---------- keyboard mode ---------- */
+  .kbd { max-width: 720px; margin: 0 auto; }
+  .kbd-target {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px 18px 20px; text-align: center; margin-bottom: 14px;
+  }
+  .kbd-word {
+    font-size: 4rem; line-height: 1.1; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .kbd-py { font-size: 1.5rem; color: var(--muted); margin-top: 2px; letter-spacing: .02em; }
+  .kbd-mean { color: var(--muted); font-size: .9rem; margin-bottom: 16px; }
+  .kbd-ghost {
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+    font-size: 2rem; font-weight: 700; min-height: 46px;
+  }
+  .kbd-ghost .gslot {
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; border: 1.5px dashed var(--line);
+    color: var(--ink); opacity: .28;
+    transition: opacity .12s, border-color .12s, background .12s;
+  }
+  .kbd-ghost .gslot.typed { border-style: solid; border-color: var(--muted); background: var(--paper); opacity: .65; }
+  .kbd-ghost .gslot.next  { border-style: solid; border-color: var(--ink); opacity: .6; animation: kbdPulse 1.2s ease-in-out infinite; }
+  .kbd-ghost .gslot.bopo  { color: var(--teal); }
+  @keyframes kbdPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(43,38,32,.22); } 50% { box-shadow: 0 0 0 5px rgba(43,38,32,.07); } }
+
+  .kbd-tone {
+    margin-top: 14px; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gold-soft); border: 1.5px solid var(--gold);
+    color: var(--gold); border-radius: 999px; padding: 6px 16px;
+    font-size: .92rem; font-weight: 700; transition: background .15s, border-color .15s, color .15s;
+  }
+  .kbd-tone .tmark { font-size: 1.3rem; line-height: 1; }
+  .kbd-tone.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+
+  .kbd-input {
+    min-height: 58px; display: flex; align-items: center; justify-content: center;
+    gap: 4px; background: var(--card); border: 1.5px solid var(--line);
+    border-radius: var(--radius); font-size: 2rem; font-weight: 700;
+    margin-bottom: 14px; padding: 8px; flex-wrap: wrap;
+    transition: border-color .15s, background .15s;
+  }
+  .kbd-input.ok  { border-color: var(--green); background: var(--green-soft); }
+  .kbd-input.err { border-color: var(--accent); background: var(--red-soft); animation: kbdShake .3s; }
+  @keyframes kbdShake {
+    0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); }
+  }
+
+  .kbd-board {
+    display: flex; flex-direction: column; gap: 7px; align-items: safe center;
+    overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch;
+  }
+  .kbd-row { display: flex; gap: 7px; justify-content: safe center; }
+  .keycap {
+    position: relative; width: 52px; height: 52px; flex: 0 0 auto;
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 10px; box-shadow: 0 2px 0 var(--line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 44px; padding: 2px;
+    transition: border-color .1s, background .1s, transform .05s;
+  }
+  .keycap .letter { font-size: .72rem; font-weight: 700; color: var(--muted); line-height: 1; }
+  .keycap .sticker { font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
+  .keycap:hover { border-color: var(--ink); }
+  .keycap:active { transform: translateY(1px); box-shadow: none; }
+  .keycap.expected { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 3px rgba(60,122,84,.25); }
+  .keycap.expected .sticker { color: var(--green); }
+  .keycap.wrong { border-color: var(--accent); background: var(--red-soft); animation: kbdShake .3s; }
+  .keycap.wrong .sticker { color: var(--accent); }
+  .keycap.space { width: 100%; max-width: 320px; height: 46px; flex-direction: row; gap: 10px; }
+  .keycap.space .letter { font-size: .8rem; }
+  .kbd-help { text-align: center; color: var(--muted); font-size: .84rem; margin-top: 12px; }
+  .kbd-challenge { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 12px; color: var(--muted); font-size: .9rem; cursor: pointer; user-select: none; }
+  .kbd-challenge input { width: 18px; height: 18px; accent-color: var(--teal); cursor: pointer; }
+  .kbd-tone.no-hint .press-hint { display: none; }
+  @media (max-width: 480px) {
+    .keycap { width: 44px; height: 48px; }
+    .keycap .sticker { font-size: 1rem; }
+    .kbd-ghost .gslot { width: 38px; height: 38px; font-size: 1.7rem; }
+    .kbd-word { font-size: 3rem; }
+    .kbd-row { gap: 5px; }
+  }
   /* ---------- quiz ---------- */
   .quiz { max-width: 620px; margin: 0 auto; }
   .quiz-top {
@@ -378,6 +464,9 @@
     <button class="tab" id="tab-anki" role="tab" aria-selected="false">
       復習 <span class="sub">Anki</span>
     </button>
+    <button class="tab" id="tab-kbd" role="tab" aria-selected="false">
+      鍵盤 <span class="sub">Keyboard</span>
+    </button>
   </nav>
 
   <!-- ============ FLIP MODE ============ -->
@@ -484,6 +573,42 @@
     </div>
   </section>
 
+  <!-- ============ KEYBOARD MODE ============ -->
+  <section id="view-kbd" role="tabpanel" aria-labelledby="tab-kbd" class="hidden">
+    <div class="kbd">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Word <strong id="kbd-num">1</strong>/<strong id="kbd-total">37</strong></span>
+          <span>Score <strong id="kbd-score">0</strong></span>
+          <span>Streak <strong id="kbd-streak">0</strong></span>
+        </div>
+        <button class="ghost-btn zone-btn" id="zones-btn-kbd" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+      </div>
+
+      <p id="kbd-empty" class="empty-note hidden">No zones selected. Open the Zones menu and turn on at least one group.</p>
+
+      <div id="kbd-play" class="hidden">
+        <div class="kbd-target">
+          <div class="kbd-word" id="kbd-word">中</div>
+          <div class="kbd-py" id="kbd-py">zhōng</div>
+          <div class="kbd-mean" id="kbd-mean"></div>
+          <div class="kbd-ghost" id="kbd-ghost" aria-label="Target zhuyin to type"></div>
+          <div class="kbd-tone" id="kbd-tone"></div>
+        </div>
+        <div class="kbd-input" id="kbd-input" role="status" aria-live="polite"></div>
+        <label class="kbd-challenge"><input type="checkbox" id="kbd-challenge"> 🎯 Challenge mode — hide key hints</label>
+        <div class="kbd-board" id="kbd-board" aria-label="On-screen zhuyin keyboard"></div>
+        <p class="kbd-help">Type on your QWERTY keyboard or tap the keys · end each syllable with its tone: Space=1 · 6=2 · 3=3 · 4=4 · 7=˙</p>
+      </div>
+
+      <div id="kbd-done" class="summary hidden">
+        <div class="big">🎉</div>
+        <p id="kbd-done-line"></p>
+        <button class="again" id="kbd-again-btn">↻ Play again</button>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <span>37 symbols · 21 initials 聲母 + 13 finals 韻母 + 3 medials 介母</span>
     <span>Works offline · progress saved in your browser</span>
@@ -499,47 +624,47 @@
 /* ================= deck data: all 37 Zhuyin symbols ================= */
 const DECK = [
   // ---- 21 initials 聲母 ----
-  { bopo:"ㄅ", py:"b",  cat:"initial", ex:"八", expy:"bā",  mean:"eight",      hint:"Like the b in “bed”." },
-  { bopo:"ㄆ", py:"p",  cat:"initial", ex:"爬", expy:"pá",  mean:"to climb",   hint:"Like p in “pot” — with a puff of air." },
-  { bopo:"ㄇ", py:"m",  cat:"initial", ex:"妈", expy:"mā",  mean:"mom",        hint:"Like m in “mom”." },
-  { bopo:"ㄈ", py:"f",  cat:"initial", ex:"飞", expy:"fēi", mean:"to fly",     hint:"Like f in “fly”." },
-  { bopo:"ㄉ", py:"d",  cat:"initial", ex:"大", expy:"dà",  mean:"big",        hint:"Like d in “dog”." },
-  { bopo:"ㄊ", py:"t",  cat:"initial", ex:"他", expy:"tā",  mean:"he / him",   hint:"Like t in “ten” — with a puff of air." },
-  { bopo:"ㄋ", py:"n",  cat:"initial", ex:"你", expy:"nǐ",  mean:"you",        hint:"Like n in “no”." },
-  { bopo:"ㄌ", py:"l",  cat:"initial", ex:"来", expy:"lái", mean:"to come",    hint:"Like l in “leg”." },
-  { bopo:"ㄍ", py:"g",  cat:"initial", ex:"狗", expy:"gǒu", mean:"dog",        hint:"Like g in “go”." },
-  { bopo:"ㄎ", py:"k",  cat:"initial", ex:"看", expy:"kàn", mean:"to look",    hint:"Like k in “kite” — with a puff of air." },
-  { bopo:"ㄏ", py:"h",  cat:"initial", ex:"好", expy:"hǎo", mean:"good",       hint:"Like h in “hat”." },
-  { bopo:"ㄐ", py:"j",  cat:"initial", ex:"鸡", expy:"jī",  mean:"chicken",    hint:"Like j in “jeep” — tongue tip down, spread wide." },
-  { bopo:"ㄑ", py:"q",  cat:"initial", ex:"七", expy:"qī",  mean:"seven",      hint:"Like ch in “cheese”, but with a strong puff of air." },
-  { bopo:"ㄒ", py:"x",  cat:"initial", ex:"西", expy:"xī",  mean:"west",       hint:"A soft “sh” — smile wide, tongue near the palate." },
-  { bopo:"ㄓ", py:"zh", cat:"initial", ex:"中", expy:"zhōng", mean:"middle / China", hint:"Tongue curled back, like “j” + soft “r”." },
-  { bopo:"ㄔ", py:"ch", cat:"initial", ex:"吃", expy:"chī", mean:"to eat",     hint:"Like ch in “church” — tongue curled back." },
-  { bopo:"ㄕ", py:"sh", cat:"initial", ex:"书", expy:"shū", mean:"book",       hint:"Like sh in “ship” — tongue curled back." },
-  { bopo:"ㄖ", py:"r",  cat:"initial", ex:"日", expy:"rì",  mean:"sun / day",  hint:"Buzz like r in “run”, tongue curled back." },
-  { bopo:"ㄗ", py:"z",  cat:"initial", ex:"字", expy:"zì",  mean:"character / word", hint:"Like “ds” in “needs” — tongue flat, curled slightly." },
-  { bopo:"ㄘ", py:"c",  cat:"initial", ex:"错", expy:"cuò", mean:"wrong",      hint:"Like ts in “cats” — with a puff of air." },
-  { bopo:"ㄙ", py:"s",  cat:"initial", ex:"四", expy:"sì",  mean:"four",       hint:"Like s in “see” — tongue flat, curled slightly." },
+  { bopo:"ㄅ", py:"b",  cat:"initial", ex:"八", expy:"bā",  mean:"eight",      hint:"Like the b in “bed”." , zy:"ㄅㄚ" },
+  { bopo:"ㄆ", py:"p",  cat:"initial", ex:"爬", expy:"pá",  mean:"to climb",   hint:"Like p in “pot” — with a puff of air." , zy:"ㄆㄚ" },
+  { bopo:"ㄇ", py:"m",  cat:"initial", ex:"妈", expy:"mā",  mean:"mom",        hint:"Like m in “mom”." , zy:"ㄇㄚ" },
+  { bopo:"ㄈ", py:"f",  cat:"initial", ex:"飞", expy:"fēi", mean:"to fly",     hint:"Like f in “fly”." , zy:"ㄈㄟ" },
+  { bopo:"ㄉ", py:"d",  cat:"initial", ex:"大", expy:"dà",  mean:"big",        hint:"Like d in “dog”." , zy:"ㄉㄚ" },
+  { bopo:"ㄊ", py:"t",  cat:"initial", ex:"他", expy:"tā",  mean:"he / him",   hint:"Like t in “ten” — with a puff of air." , zy:"ㄊㄚ" },
+  { bopo:"ㄋ", py:"n",  cat:"initial", ex:"你", expy:"nǐ",  mean:"you",        hint:"Like n in “no”." , zy:"ㄋㄧ" },
+  { bopo:"ㄌ", py:"l",  cat:"initial", ex:"来", expy:"lái", mean:"to come",    hint:"Like l in “leg”." , zy:"ㄌㄞ" },
+  { bopo:"ㄍ", py:"g",  cat:"initial", ex:"狗", expy:"gǒu", mean:"dog",        hint:"Like g in “go”." , zy:"ㄍㄡ" },
+  { bopo:"ㄎ", py:"k",  cat:"initial", ex:"看", expy:"kàn", mean:"to look",    hint:"Like k in “kite” — with a puff of air." , zy:"ㄎㄢ" },
+  { bopo:"ㄏ", py:"h",  cat:"initial", ex:"好", expy:"hǎo", mean:"good",       hint:"Like h in “hat”." , zy:"ㄏㄠ" },
+  { bopo:"ㄐ", py:"j",  cat:"initial", ex:"鸡", expy:"jī",  mean:"chicken",    hint:"Like j in “jeep” — tongue tip down, spread wide." , zy:"ㄐㄧ" },
+  { bopo:"ㄑ", py:"q",  cat:"initial", ex:"七", expy:"qī",  mean:"seven",      hint:"Like ch in “cheese”, but with a strong puff of air." , zy:"ㄑㄧ" },
+  { bopo:"ㄒ", py:"x",  cat:"initial", ex:"西", expy:"xī",  mean:"west",       hint:"A soft “sh” — smile wide, tongue near the palate." , zy:"ㄒㄧ" },
+  { bopo:"ㄓ", py:"zh", cat:"initial", ex:"中", expy:"zhōng", mean:"middle / China", hint:"Tongue curled back, like “j” + soft “r”." , zy:"ㄓㄨㄥ" },
+  { bopo:"ㄔ", py:"ch", cat:"initial", ex:"吃", expy:"chī", mean:"to eat",     hint:"Like ch in “church” — tongue curled back." , zy:"ㄔ" },
+  { bopo:"ㄕ", py:"sh", cat:"initial", ex:"书", expy:"shū", mean:"book",       hint:"Like sh in “ship” — tongue curled back." , zy:"ㄕㄨ" },
+  { bopo:"ㄖ", py:"r",  cat:"initial", ex:"日", expy:"rì",  mean:"sun / day",  hint:"Buzz like r in “run”, tongue curled back." , zy:"ㄖ" },
+  { bopo:"ㄗ", py:"z",  cat:"initial", ex:"字", expy:"zì",  mean:"character / word", hint:"Like “ds” in “needs” — tongue flat, curled slightly." , zy:"ㄗ" },
+  { bopo:"ㄘ", py:"c",  cat:"initial", ex:"错", expy:"cuò", mean:"wrong",      hint:"Like ts in “cats” — with a puff of air." , zy:"ㄘㄨㄛ" },
+  { bopo:"ㄙ", py:"s",  cat:"initial", ex:"四", expy:"sì",  mean:"four",       hint:"Like s in “see” — tongue flat, curled slightly." , zy:"ㄙ" },
 
   // ---- 13 finals 韻母 ----
-  { bopo:"ㄚ", py:"a",  cat:"final", ex:"啊", expy:"a",    mean:"ah!",          hint:"Open wide — like “a” in “father”." },
-  { bopo:"ㄛ", py:"o",  cat:"final", ex:"哦", expy:"ò",    mean:"oh!",          hint:"Rounded — like “o” in “oh”." },
-  { bopo:"ㄜ", py:"e",  cat:"final", ex:"鹅", expy:"é",    mean:"goose",        hint:"Like “u” in “cup” but unrounded and steady." },
-  { bopo:"ㄝ", py:"ê",  cat:"final", ex:"耶", expy:"yē",   mean:"yes!",         hint:"Like “e” in “bed”, mouth half-open." },
-  { bopo:"ㄞ", py:"ai", cat:"final", ex:"爱", expy:"ài",   mean:"love",         hint:"Like “eye” / the “i” in “aisle”." },
-  { bopo:"ㄟ", py:"ei", cat:"final", ex:"杯", expy:"bēi",  mean:"cup",          hint:"Like “ey” in “hey”." },
-  { bopo:"ㄠ", py:"ao", cat:"final", ex:"包", expy:"bāo",  mean:"bun / package", hint:"Like “ow” in “cow”." },
-  { bopo:"ㄡ", py:"ou", cat:"final", ex:"楼", expy:"lóu",  mean:"building",     hint:"Like “o” in “go”." },
-  { bopo:"ㄢ", py:"an", cat:"final", ex:"山", expy:"shān", mean:"mountain",     hint:"Like “an” in “and”." },
-  { bopo:"ㄣ", py:"en", cat:"final", ex:"门", expy:"mén",  mean:"door",         hint:"Like “un” in “sun”." },
-  { bopo:"ㄤ", py:"ang",cat:"final", ex:"忙", expy:"máng", mean:"busy",         hint:"“Ah” + ng — nasal, like “fang”." },
-  { bopo:"ㄥ", py:"eng",cat:"final", ex:"灯", expy:"dēng", mean:"lamp",         hint:"Like “ung” in “sung”." },
-  { bopo:"ㄦ", py:"er", cat:"final", ex:"儿", expy:"ér",   mean:"son / child",  hint:"R-colored — like “ir” in “bird” (US)." },
+  { bopo:"ㄚ", py:"a",  cat:"final", ex:"啊", expy:"a",    mean:"ah!",          hint:"Open wide — like “a” in “father”." , zy:"ㄚ" },
+  { bopo:"ㄛ", py:"o",  cat:"final", ex:"哦", expy:"ò",    mean:"oh!",          hint:"Rounded — like “o” in “oh”." , zy:"ㄛ" },
+  { bopo:"ㄜ", py:"e",  cat:"final", ex:"鹅", expy:"é",    mean:"goose",        hint:"Like “u” in “cup” but unrounded and steady." , zy:"ㄜ" },
+  { bopo:"ㄝ", py:"ê",  cat:"final", ex:"耶", expy:"yē",   mean:"yes!",         hint:"Like “e” in “bed”, mouth half-open." , zy:"ㄝ" },
+  { bopo:"ㄞ", py:"ai", cat:"final", ex:"爱", expy:"ài",   mean:"love",         hint:"Like “eye” / the “i” in “aisle”." , zy:"ㄞ" },
+  { bopo:"ㄟ", py:"ei", cat:"final", ex:"杯", expy:"bēi",  mean:"cup",          hint:"Like “ey” in “hey”." , zy:"ㄅㄟ" },
+  { bopo:"ㄠ", py:"ao", cat:"final", ex:"包", expy:"bāo",  mean:"bun / package", hint:"Like “ow” in “cow”." , zy:"ㄅㄠ" },
+  { bopo:"ㄡ", py:"ou", cat:"final", ex:"楼", expy:"lóu",  mean:"building",     hint:"Like “o” in “go”." , zy:"ㄌㄡ" },
+  { bopo:"ㄢ", py:"an", cat:"final", ex:"山", expy:"shān", mean:"mountain",     hint:"Like “an” in “and”." , zy:"ㄕㄢ" },
+  { bopo:"ㄣ", py:"en", cat:"final", ex:"门", expy:"mén",  mean:"door",         hint:"Like “un” in “sun”." , zy:"ㄇㄣ" },
+  { bopo:"ㄤ", py:"ang",cat:"final", ex:"忙", expy:"máng", mean:"busy",         hint:"“Ah” + ng — nasal, like “fang”." , zy:"ㄇㄤ" },
+  { bopo:"ㄥ", py:"eng",cat:"final", ex:"灯", expy:"dēng", mean:"lamp",         hint:"Like “ung” in “sung”." , zy:"ㄉㄥ" },
+  { bopo:"ㄦ", py:"er", cat:"final", ex:"儿", expy:"ér",   mean:"son / child",  hint:"R-colored — like “ir” in “bird” (US)." , zy:"ㄦ" },
 
   // ---- 3 medials 介母 ----
-  { bopo:"ㄧ", py:"i",  cat:"medial", ex:"一", expy:"yī",  mean:"one",          hint:"Like “ee” in “see”." },
-  { bopo:"ㄨ", py:"u",  cat:"medial", ex:"五", expy:"wǔ",  mean:"five",         hint:"Like “oo” in “boot”, lips rounded." },
-  { bopo:"ㄩ", py:"ü",  cat:"medial", ex:"鱼", expy:"yú",  mean:"fish",         hint:"Say “ee”, then round your lips (like French “u”)." },
+  { bopo:"ㄧ", py:"i",  cat:"medial", ex:"一", expy:"yī",  mean:"one",          hint:"Like “ee” in “see”." , zy:"ㄧ" },
+  { bopo:"ㄨ", py:"u",  cat:"medial", ex:"五", expy:"wǔ",  mean:"five",         hint:"Like “oo” in “boot”, lips rounded." , zy:"ㄨ" },
+  { bopo:"ㄩ", py:"ü",  cat:"medial", ex:"鱼", expy:"yú",  mean:"fish",         hint:"Say “ee”, then round your lips (like French “u”)." , zy:"ㄩ" },
 ];
 
 const CAT_LABEL = {
@@ -617,6 +742,7 @@ function buildZoneMenu() {
       buildGrid();
       if (!$("view-quiz").classList.contains("hidden")) startQuiz();
       if (!$("view-anki").classList.contains("hidden")) startAnki();
+      if (!$("view-kbd").classList.contains("hidden")) startKbd();
     });
     const label = document.createElement("label");
     label.htmlFor = cb.id;
@@ -638,6 +764,7 @@ function buildZoneMenu() {
     saveZones(); updateZoneButtons(); buildZoneMenu(); buildGrid();
     if (!$("view-quiz").classList.contains("hidden")) startQuiz();
     if (!$("view-anki").classList.contains("hidden")) startAnki();
+    if (!$("view-kbd").classList.contains("hidden")) startKbd();
   });
   const noneBtn = document.createElement("button");
   noneBtn.className = "ghost-btn";
@@ -647,6 +774,7 @@ function buildZoneMenu() {
     saveZones(); updateZoneButtons(); buildZoneMenu(); buildGrid();
     if (!$("view-quiz").classList.contains("hidden")) startQuiz();
     if (!$("view-anki").classList.contains("hidden")) startAnki();
+    if (!$("view-kbd").classList.contains("hidden")) startKbd();
   });
   foot.appendChild(allBtn);
   foot.appendChild(noneBtn);
@@ -1086,6 +1214,7 @@ $("anki-again").addEventListener("click", () => gradeAnki("again"));
 $("anki-okay").addEventListener("click", () => gradeAnki("okay"));
 $("anki-easy").addEventListener("click", () => gradeAnki("easy"));
 $("anki-again-btn").addEventListener("click", startAnki);
+$("kbd-again-btn").addEventListener("click", startKbd);
 
 $("anki-reset").addEventListener("click", () => {
   if (!confirm("Clear your review schedule? All cards will be due immediately.")) return;
@@ -1123,19 +1252,233 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* ================= keyboard mode ================= */
+const KBD_MAP = {
+  "1":"ㄅ","2":"ㄉ","3":"ˇ","4":"ˋ","5":"ㄓ","6":"ˊ","7":"˙","8":"ㄚ","9":"ㄞ","0":"ㄢ","-":"ㄦ",
+  "q":"ㄆ","w":"ㄊ","e":"ㄍ","r":"ㄐ","t":"ㄔ","y":"ㄗ","u":"ㄧ","i":"ㄛ","o":"ㄟ","p":"ㄣ",
+  "a":"ㄇ","s":"ㄋ","d":"ㄎ","f":"ㄑ","g":"ㄕ","h":"ㄘ","j":"ㄨ","k":"ㄜ","l":"ㄠ",";":"ㄤ",
+  "z":"ㄈ","x":"ㄌ","c":"ㄏ","v":"ㄒ","b":"ㄖ","n":"ㄙ","m":"ㄩ",",":"ㄝ",".":"ㄡ","/":"ㄥ"
+};
+const KBD_ROWS = [
+  ["1","2","3","4","5","6","7","8","9","0","-"],
+  ["q","w","e","r","t","y","u","i","o","p"],
+  ["a","s","d","f","g","h","j","k","l",";"],
+  ["z","x","c","v","b","n","m",",",".","/"]
+];
+const TONE_KEY = { 1:" ", 2:"6", 3:"3", 4:"4", 0:"7" };
+const TONE_MARK = { 1:"—", 2:"ˊ", 3:"ˇ", 4:"ˋ", 0:"˙" };
+const TONE_LABEL = { 1:"1st tone", 2:"2nd tone", 3:"3rd tone", 4:"4th tone", 0:"neutral" };
+const TONE_VOWELS = {
+  "ā":1,"á":2,"ǎ":3,"à":4,"ē":1,"é":2,"ě":3,"è":4,
+  "ī":1,"í":2,"ǐ":3,"ì":4,"ō":1,"ó":2,"ǒ":3,"ò":4,
+  "ū":1,"ú":2,"ǔ":3,"ù":4,"ǖ":1,"ǘ":2,"ǚ":3,"ǜ":4,
+  "ń":1,"ň":3,"ǹ":4
+};
+function toneFromPinyin(py) {
+  for (const ch of py) if (TONE_VOWELS[ch]) return TONE_VOWELS[ch];
+  return 0; // neutral tone
+}
+const SYM2KEY = {};
+for (const k in KBD_MAP) {
+  const v = KBD_MAP[k];
+  if (v !== "ˇ" && v !== "ˋ" && v !== "ˊ" && v !== "˙") SYM2KEY[v] = k;
+}
+const kbd = { queue: [], idx: 0, score: 0, streak: 0, best: 0, errors: 0, steps: [], step: 0, locked: false };
+function kbdChallenge() { return $("kbd-challenge").checked; }
+$("kbd-challenge").addEventListener("change", () => {
+  $("kbd-tone").classList.toggle("no-hint", kbdChallenge());
+  updateKbdExpected();
+});
+
+function renderKbdKeyboard() {
+  const board = $("kbd-board");
+  if (board.childElementCount) return; // build once
+  KBD_ROWS.forEach((rowKeys) => {
+    const row = document.createElement("div");
+    row.className = "kbd-row";
+    rowKeys.forEach((k) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "keycap";
+      btn.dataset.key = k;
+      const sticker = KBD_MAP[k];
+      btn.setAttribute("aria-label", "key " + k + ", " + sticker);
+      btn.innerHTML = '<span class="letter">' + k + '</span><span class="sticker">' + sticker + '</span>';
+      btn.addEventListener("click", () => { kbdPress(k); btn.blur(); });
+      row.appendChild(btn);
+    });
+    board.appendChild(row);
+  });
+  const row = document.createElement("div");
+  row.className = "kbd-row";
+  const sp = document.createElement("button");
+  sp.type = "button";
+  sp.className = "keycap space";
+  sp.dataset.key = " ";
+  sp.setAttribute("aria-label", "Space, 1st tone");
+  sp.innerHTML = '<span class="letter">Space</span><span class="sticker">1</span>';
+  sp.addEventListener("click", () => { kbdPress(" "); sp.blur(); });
+  row.appendChild(sp);
+  board.appendChild(row);
+}
+
+function kbdStats() {
+  $("kbd-num").textContent = Math.min(kbd.idx + 1, kbd.queue.length);
+  $("kbd-score").textContent = kbd.score;
+  $("kbd-streak").textContent = kbd.streak;
+}
+
+function startKbd() {
+  clearTimeout(kbd._t);
+  const pool = activeIndices();
+  $("kbd-empty").classList.toggle("hidden", pool.length > 0);
+  $("kbd-play").classList.toggle("hidden", pool.length === 0);
+  $("kbd-done").classList.add("hidden");
+  if (!pool.length) return;
+  kbd.queue = shuffle(pool);
+  kbd.idx = 0; kbd.score = 0; kbd.streak = 0; kbd.best = 0; kbd.errors = 0; kbd.locked = false;
+  $("kbd-total").textContent = kbd.queue.length;
+  renderKbdKeyboard();
+  renderKbdWord();
+}
+
+function renderKbdWord() {
+  const item = DECK[kbd.queue[kbd.idx]];
+  const tone = toneFromPinyin(item.expy);
+  $("kbd-word").textContent = item.ex;
+  $("kbd-py").textContent = item.expy;
+  $("kbd-mean").textContent = item.mean;
+  const ghost = $("kbd-ghost");
+  ghost.innerHTML = "";
+  const syms = Array.from(item.zy);
+  syms.forEach((s) => {
+    const sp = document.createElement("span");
+    sp.className = "gslot" + (s === item.bopo ? " bopo" : "");
+    sp.textContent = s;
+    ghost.appendChild(sp);
+  });
+  kbd.steps = syms.map((s) => ({ key: SYM2KEY[s], type: "sym", echo: s }));
+  kbd.steps.push({ key: TONE_KEY[tone], type: "tone", tone: tone, echo: tone === 1 ? "" : TONE_MARK[tone] });
+  kbd.step = 0;
+  const keyLabel = TONE_KEY[tone] === " " ? "Space" : TONE_KEY[tone];
+  $("kbd-tone").innerHTML = '<span class="tmark">' + TONE_MARK[tone] + "</span>" + TONE_LABEL[tone] + '<span class="press-hint"> · press ' + keyLabel + "</span>";
+  $("kbd-tone").classList.toggle("no-hint", kbdChallenge());
+  const inp = $("kbd-input");
+  inp.textContent = "";
+  inp.className = "kbd-input";
+  kbd.locked = false;
+  kbdStats();
+  updateKbdExpected();
+}
+
+function updateKbdExpected() {
+  const steps = kbd.steps;
+  if (kbd.step >= steps.length) return;
+  const exp = steps[kbd.step];
+  const slots = $("kbd-ghost").children;
+  for (let i = 0; i < slots.length; i++) slots[i].classList.remove("next");
+  if (exp.type === "sym") slots[kbd.step].classList.add("next");
+  $("kbd-tone").classList.toggle("active", exp.type === "tone");
+  const hideKeys = kbdChallenge();
+  document.querySelectorAll("#kbd-board .keycap").forEach((b) =>
+    b.classList.toggle("expected", !hideKeys && b.dataset.key === exp.key));
+}
+
+function kbdPress(key) {
+  if (kbd.locked) return;
+  const steps = kbd.steps;
+  if (kbd.step >= steps.length) return;
+  const exp = steps[kbd.step];
+  if (key === exp.key) {
+    const inp = $("kbd-input");
+    if (exp.type === "sym") {
+      $("kbd-ghost").children[kbd.step].classList.add("typed");
+      inp.textContent += exp.echo;
+    } else if (exp.echo) {
+      inp.textContent += exp.echo;
+    }
+    kbd.step++;
+    if (kbd.step >= steps.length) { kbdComplete(); return; }
+    updateKbdExpected();
+  } else {
+    kbdWrong(key);
+  }
+}
+
+function kbdWrong(key) {
+  kbd.errors++;
+  kbd.streak = 0;
+  kbdStats();
+  document.querySelectorAll("#kbd-board .keycap").forEach((b) => {
+    if (b.dataset.key === key) {
+      b.classList.add("wrong");
+      setTimeout(() => b.classList.remove("wrong"), 300);
+    }
+  });
+  const inp = $("kbd-input");
+  inp.classList.add("err");
+  setTimeout(() => inp.classList.remove("err"), 300);
+}
+
+function kbdComplete() {
+  kbd.locked = true;
+  const inp = $("kbd-input");
+  inp.classList.add("ok");
+  // speak(DECK[kbd.queue[kbd.idx]].ex); // TEMP: keyboard audio off (speaker peaking) — uncomment to restore
+  kbd.score++;
+  kbd.streak++;
+  kbd.best = Math.max(kbd.best, kbd.streak);
+  kbdStats();
+  kbd._t = setTimeout(() => {
+    inp.classList.remove("ok");
+    kbd.idx++;
+    if (kbd.idx >= kbd.queue.length) kbdSummary();
+    else renderKbdWord();
+  }, 900);
+}
+
+function kbdSummary() {
+  $("kbd-play").classList.add("hidden");
+  $("kbd-done").classList.remove("hidden");
+  const n = kbd.queue.length;
+  $("kbd-done-line").textContent =
+    "You typed " + n + " word" + (n === 1 ? "" : "s") +
+    " · best streak " + kbd.best +
+    " · " + kbd.errors + " typo" + (kbd.errors === 1 ? "" : "s") + ".";
+}
+
+/* keyboard input: physical keys + on-screen keycaps */
+document.addEventListener("keydown", (e) => {
+  if ($("view-kbd").classList.contains("hidden")) return;
+  if (!$("zone-pop").classList.contains("hidden")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest("input, textarea")) return;
+  const cap = e.target.closest ? e.target.closest(".keycap") : null;
+  let k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (cap && (k === " " || k === "Enter")) { e.preventDefault(); cap.blur(); }
+  if (k === " " || KBD_MAP[k] !== undefined) {
+    e.preventDefault();
+    kbdPress(k);
+  } else if (k.length === 1) {
+    kbdWrong(k);
+  }
+});
+
 /* ================= mode switching ================= */
 function setMode(mode) {
-  ["flip", "quiz", "anki"].forEach((m) => {
+  ["flip", "quiz", "anki", "kbd"].forEach((m) => {
     const on = mode === m;
     $("tab-" + m).setAttribute("aria-selected", on);
     $("view-" + m).classList.toggle("hidden", !on);
   });
   if (mode === "quiz") startQuiz();
   if (mode === "anki") startAnki();
+  if (mode === "kbd") startKbd();
 }
 $("tab-flip").addEventListener("click", () => setMode("flip"));
 $("tab-quiz").addEventListener("click", () => setMode("quiz"));
 $("tab-anki").addEventListener("click", () => setMode("anki"));
+$("tab-kbd").addEventListener("click", () => setMode("kbd"));
 
 /* ================= init ================= */
 updateZoneButtons();

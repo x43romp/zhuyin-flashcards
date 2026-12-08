@@ -18,7 +18,7 @@ No build step, no dependencies — just one `index.html`.
   saved in `localStorage`, so due cards are waiting next time you open the app.
   The **↺ Reset** button in the stats bar wipes the schedule (after a confirm)
   so every card is due immediately — handy for running through everything again.
-- **Zones** — a **🗂 Zones** menu (available in all three modes) lets you toggle the
+- **Zones** — a **🗂 Zones** menu (available in all four modes) lets you toggle the
   traditional symbol groupings on and off: ㄅㄆㄇㄈ Labials, ㄉㄊㄋㄌ Alveolars,
   ㄍㄎㄏ Velars, ㄐㄑㄒ Palatals, ㄓㄔㄕㄖ Retroflex, ㄗㄘㄙ Sibilants, the vowel
   groups, and the medials. Only the enabled zones appear in the card grid, and
@@ -29,6 +29,13 @@ No build step, no dependencies — just one `index.html`.
   (`1`–`4` to answer, `Enter` for next), and a 🔊 button that pronounces the
   example word using the browser's built-in speech (Traditional Chinese voice).
   The quiz size adapts to whichever zones you have enabled.
+- **Keyboard mode** — type each symbol on a QWERTY keyboard that mirrors the
+  Apple Zhuyin (Dachen) sticker layout (`1`=`ㄅ`, `q`=`ㄆ`, `a`=`ㄇ`, `z`=`ㄈ`, …).
+  A target word is shown with a ghost guide; press the matching key (or tap the
+  on-screen keycap) and the symbol drops in. Every syllable ends with its tone
+  key — `Space`=1st, `6`=2nd (ˊ), `3`=3rd (ˇ), `4`=4th (ˋ), `7`=neutral (˙).
+  Wrong keys flash red without advancing; score, streak, and an end-of-session
+  summary are tracked, and the finished word is pronounced with 🔊.
 
 ## Host on GitHub Pages
 
