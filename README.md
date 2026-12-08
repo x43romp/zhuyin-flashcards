@@ -35,7 +35,10 @@ No build step, no dependencies — just one `index.html`.
   on-screen keycap) and the symbol drops in. Every syllable ends with its tone
   key — `Space`=1st, `6`=2nd (ˊ), `3`=3rd (ˇ), `4`=4th (ˋ), `7`=neutral (˙).
   Wrong keys flash red without advancing; score, streak, and an end-of-session
-  summary are tracked, and the finished word is pronounced with 🔊.
+  summary are tracked. The on-screen keyboard is staggered like a real keyboard
+  and fits the screen width — phone-friendly, with a wide space bar for tapping.
+  Use the 🎯 Challenge button to hide the key hints and the 🔤 Letters button to
+  hide the letter labels on the keys.
 
 ## Host on GitHub Pages
 

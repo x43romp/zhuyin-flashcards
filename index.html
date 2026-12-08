@@ -301,16 +301,24 @@
   }
 
   .kbd-board {
-    display: flex; flex-direction: column; gap: 7px; align-items: safe center;
-    overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch;
+    container-type: inline-size;
+    --gap: 6px;
+    --key-w: calc((100cqw - 10 * var(--gap)) / 11);
+    display: flex; flex-direction: column; gap: var(--gap);
+    align-items: stretch; overflow-x: hidden;
+    padding: 4px 0 10px;
   }
-  .kbd-row { display: flex; gap: 7px; justify-content: safe center; }
+  .kbd-row { display: flex; gap: var(--gap); }
+  .kbd-row:nth-child(2) { margin-left: calc(0.5 * (var(--key-w) + var(--gap))); }
+  .kbd-row:nth-child(3) { margin-left: calc(0.75 * (var(--key-w) + var(--gap))); }
+  .kbd-row:nth-child(4) { margin-left: calc(1 * (var(--key-w) + var(--gap))); }
+  .kbd-row:last-child { justify-content: center; }
   .keycap {
-    position: relative; width: 52px; height: 52px; flex: 0 0 auto;
+    position: relative; width: var(--key-w); height: calc(var(--key-w) * 1.1); flex: 0 0 auto;
     background: var(--card); border: 1.5px solid var(--line);
     border-radius: 10px; box-shadow: 0 2px 0 var(--line);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 44px; padding: 2px;
+    min-height: 0; padding: 2px;
     transition: border-color .1s, background .1s, transform .05s;
   }
   .keycap .letter { font-size: .72rem; font-weight: 700; color: var(--muted); line-height: 1; }
@@ -321,18 +329,21 @@
   .keycap.expected .sticker { color: var(--green); }
   .keycap.wrong { border-color: var(--accent); background: var(--red-soft); animation: kbdShake .3s; }
   .keycap.wrong .sticker { color: var(--accent); }
-  .keycap.space { width: 100%; max-width: 320px; height: 46px; flex-direction: row; gap: 10px; }
+  .keycap.space { width: min(96%, 620px); height: calc(var(--key-w) * 1.0); flex-direction: row; gap: 10px; }
   .keycap.space .letter { font-size: .8rem; }
   .kbd-help { text-align: center; color: var(--muted); font-size: .84rem; margin-top: 12px; }
-  .kbd-challenge { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 12px; color: var(--muted); font-size: .9rem; cursor: pointer; user-select: none; }
+  .kbd-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .kbd-toggle[aria-pressed="true"] { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+  .kbd-board.hide-letters .keycap .letter { display: none; }
+  .kbd-board.hide-letters .keycap .sticker { font-size: 1.4rem; }
   .kbd-challenge input { width: 18px; height: 18px; accent-color: var(--teal); cursor: pointer; }
   .kbd-tone.no-hint .press-hint { display: none; }
   @media (max-width: 480px) {
-    .keycap { width: 44px; height: 48px; }
-    .keycap .sticker { font-size: 1rem; }
+    .kbd-board { --gap: 4px; }
+    .keycap .letter { font-size: .55rem; }
+    .keycap .sticker { font-size: .95rem; }
     .kbd-ghost .gslot { width: 38px; height: 38px; font-size: 1.7rem; }
     .kbd-word { font-size: 3rem; }
-    .kbd-row { gap: 5px; }
   }
   /* ---------- quiz ---------- */
   .quiz { max-width: 620px; margin: 0 auto; }
@@ -341,6 +352,10 @@
     gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
   }
   .stats { display: flex; gap: 14px; font-size: .92rem; color: var(--muted); }
+  /* Quiz + Anki toolbars: stats get their own row; the action buttons sit
+     together, left-aligned, on the row below (no spreading or stray wraps). */
+  #view-quiz .quiz-top, #view-anki .quiz-top { justify-content: flex-start; }
+  #view-quiz .quiz-top .stats, #view-anki .quiz-top .stats { flex-basis: 100%; }
   .stats strong { color: var(--ink); font-size: 1.05rem; }
   .dir-toggle {
     background: var(--card); border: 1.5px solid var(--line);
@@ -562,7 +577,7 @@
           <button class="anki-btn okay" id="anki-okay">Okay</button>
           <button class="anki-btn easy" id="anki-easy">Easy</button>
         </div>
-        <p class="anki-help">Tap the card to reveal · Swipe left = Again · Swipe right = Easy</p>
+        <p class="anki-help">Tap the card to reveal · Keys 1 / 2 / 3 = Again / Okay / Easy · Swipe left = Again · Swipe right = Easy</p>
       </div>
 
       <div id="anki-done" class="summary hidden">
@@ -582,7 +597,11 @@
           <span>Score <strong id="kbd-score">0</strong></span>
           <span>Streak <strong id="kbd-streak">0</strong></span>
         </div>
-        <button class="ghost-btn zone-btn" id="zones-btn-kbd" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+        <div class="kbd-controls">
+          <button class="ghost-btn kbd-toggle" id="kbd-challenge-btn" aria-pressed="false" title="Hide the key hints to challenge yourself">🎯 Challenge</button>
+          <button class="ghost-btn kbd-toggle" id="kbd-letters-btn" aria-pressed="false" title="Show or hide the letter labels on the keys">🔤 Letters</button>
+          <button class="ghost-btn zone-btn" id="zones-btn-kbd" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+        </div>
       </div>
 
       <p id="kbd-empty" class="empty-note hidden">No zones selected. Open the Zones menu and turn on at least one group.</p>
@@ -596,7 +615,6 @@
           <div class="kbd-tone" id="kbd-tone"></div>
         </div>
         <div class="kbd-input" id="kbd-input" role="status" aria-live="polite"></div>
-        <label class="kbd-challenge"><input type="checkbox" id="kbd-challenge"> 🎯 Challenge mode — hide key hints</label>
         <div class="kbd-board" id="kbd-board" aria-label="On-screen zhuyin keyboard"></div>
         <p class="kbd-help">Type on your QWERTY keyboard or tap the keys · end each syllable with its tone: Space=1 · 6=2 · 3=3 · 4=4 · 7=˙</p>
       </div>
@@ -1096,6 +1114,9 @@ function startAnki() {
   const due = shuffle(pool.filter((i) => srs[i] && srs[i].due > 0 && srs[i].due <= now));
   const fresh = shuffle(pool.filter((i) => !srs[i] || srs[i].due === 0));
   anki.queue = due.concat(fresh);
+  // Nothing due and nothing new: offer a full practice pass so that
+  // "Start a new session" always starts something. Schedule is kept.
+  if (!anki.queue.length) anki.queue = shuffle(pool);
   anki.done = false;
   nextAnkiCard();
 }
@@ -1108,7 +1129,7 @@ function nextAnkiCard() {
     const later = Object.values(srs).filter((s) => s.due > Date.now()).length;
     $("anki-done-line").textContent =
       "Queue clear! " + later + " card" + (later === 1 ? "" : "s") +
-      " scheduled for later. Your schedule is saved — come back when more are due.";
+      " scheduled for later. Your schedule is saved — press Start a new session to practice again, or come back when more are due.";
     $("anki-done").classList.remove("hidden");
     return;
   }
@@ -1226,6 +1247,13 @@ $("anki-reset").addEventListener("click", () => {
 /* keyboard: space/enter reveals, then left/up/right grade */
 document.addEventListener("keydown", (e) => {
   if ($("view-anki").classList.contains("hidden")) return;
+  if (!$("zone-pop").classList.contains("hidden")) return; // zone menu open: let it handle keys
+  // Number keys grade directly: 1 = Again, 2 = Okay, 3 = Easy
+  if (["1", "2", "3"].includes(e.key)) {
+    e.preventDefault();
+    gradeAnki(e.key === "1" ? "again" : e.key === "2" ? "okay" : "easy");
+    return;
+  }
   if (e.target.closest && e.target.closest("input, textarea, button")) return;
   if (!anki.revealed) {
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); revealAnki(); }
@@ -1284,10 +1312,17 @@ for (const k in KBD_MAP) {
   if (v !== "ˇ" && v !== "ˋ" && v !== "ˊ" && v !== "˙") SYM2KEY[v] = k;
 }
 const kbd = { queue: [], idx: 0, score: 0, streak: 0, best: 0, errors: 0, steps: [], step: 0, locked: false };
-function kbdChallenge() { return $("kbd-challenge").checked; }
-$("kbd-challenge").addEventListener("change", () => {
-  $("kbd-tone").classList.toggle("no-hint", kbdChallenge());
+function kbdChallenge() { return $("kbd-challenge-btn").getAttribute("aria-pressed") === "true"; }
+$("kbd-challenge-btn").addEventListener("click", () => {
+  const on = !kbdChallenge();
+  $("kbd-challenge-btn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("kbd-tone").classList.toggle("no-hint", on);
   updateKbdExpected();
+});
+$("kbd-letters-btn").addEventListener("click", () => {
+  const on = $("kbd-letters-btn").getAttribute("aria-pressed") !== "true";
+  $("kbd-letters-btn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("kbd-board").classList.toggle("hide-letters", on);
 });
 
 function renderKbdKeyboard() {
