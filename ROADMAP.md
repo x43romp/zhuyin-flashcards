@@ -222,21 +222,63 @@ zhuyin symbol on screen (1 → ㄅ appears).
 
 ### T3.1 — The authoritative key layout (Dachen / 大千, Apple's Zhuyin layout)
 
-Verified against two independent web sources and the user's own anchor examples
-(1=b, q=p, a=m, z=f ✓). **Re-verify this table at implementation time** (e.g.
-against macOS Keyboard Viewer or an Apple support diagram) before shipping, and
-report any discrepancy — the user owns physical stickers and will notice.
+**AUTHORITATIVE — provided and confirmed by the user on 2026-12-08.** This is
+the table to use verbatim; it matches the two web sources checked earlier and
+the user's anchor examples (1=ㄅ, q=ㄆ, a=ㄇ, z=ㄈ ✓). Do not re-derive it.
+Notation notes for the implementer:
 
-```
-Row 1:  1=ㄅ  2=ㄉ  3=ˇ   4=ˋ   5=ㄓ  6=ˊ   7=˙   8=ㄚ  9=ㄞ  0=ㄢ  -=ㄦ
-Row 2:  q=ㄆ  w=ㄊ  e=ㄍ  r=ㄐ  t=ㄔ  y=ㄗ  u=ㄧ  i=ㄛ  o=ㄟ  p=ㄣ
-Row 3:  a=ㄇ  s=ㄋ  d=ㄎ  f=ㄑ  g=ㄕ  h=ㄘ  j=ㄨ  k=ㄜ  l=ㄠ  ;=ㄤ
-Row 4:  z=ㄈ  x=ㄌ  c=ㄏ  v=ㄒ  b=ㄖ  n=ㄙ  m=ㄩ  ,=ㄝ  .=ㄡ  /=ㄥ
+- Letters are shown as printed on keycaps (Apple's diagram uses uppercase).
+  Physical key events arrive lowercase — store `KBD_MAP` keys in lowercase and
+  lowercase the input before matching.
+- The ㄦ key is the minus key: `−` on Apple's diagram, but a US keyboard
+  reports `-` (U+002D). Map `-` (optionally also `−`).
+
+**Row 1 — number row**
+
+| Key | Zhuyin | | Key | Zhuyin | | Key | Zhuyin |
+|-----|--------|-|-----|--------|-|-----|--------|
+| `1` | ㄅ | | `5` | ㄓ | | `9` | ㄞ |
+| `2` | ㄉ | | `6` | ˊ | | `0` | ㄢ |
+| `3` | ˇ | | `7` | ˙ | | `−` | ㄦ |
+| `4` | ˋ | | `8` | ㄚ | | | |
+
+**Row 2 — QWERTY top**
+
+| Key | Zhuyin | | Key | Zhuyin | | Key | Zhuyin |
+|-----|--------|-|-----|--------|-|-----|--------|
+| `Q` | ㄆ | | `U` | ㄧ | | | |
+| `W` | ㄊ | | `I` | ㄛ | | | |
+| `E` | ㄍ | | `O` | ㄟ | | | |
+| `R` | ㄐ | | `P` | ㄣ | | | |
+| `T` | ㄔ | | | | | | |
+| `Y` | ㄗ | | | | | | |
+
+**Row 3 — home row**
+
+| Key | Zhuyin | | Key | Zhuyin | | Key | Zhuyin |
+|-----|--------|-|-----|--------|-|-----|--------|
+| `A` | ㄇ | | `J` | ㄨ | | | |
+| `S` | ㄋ | | `K` | ㄜ | | | |
+| `D` | ㄎ | | `L` | ㄠ | | | |
+| `F` | ㄑ | | `;` | ㄤ | | | |
+| `G` | ㄕ | | | | | | |
+| `H` | ㄘ | | | | | | |
+
+**Row 4 — bottom row**
+
+| Key | Zhuyin | | Key | Zhuyin | | Key | Zhuyin |
+|-----|--------|-|-----|--------|-|-----|--------|
+| `Z` | ㄈ | | `M` | ㄩ | | | |
+| `X` | ㄌ | | `,` | ㄝ | | | |
+| `C` | ㄏ | | `.` | ㄡ | | | |
+| `V` | ㄒ | | `/` | ㄥ | | | |
+| `B` | ㄖ | | | | | | |
+| `N` | ㄙ | | | | | | |
 
 Tone keys:  Space = 1st tone (no mark)   6 = ˊ (2nd)   3 = ˇ (3rd)   4 = ˋ (4th)   7 = ˙ (neutral)
-```
 
-All 37 symbols are covered exactly once. Tone-mark characters for display:
+All 37 symbols are covered exactly once (verified programmatically: no
+duplicates, none missing). Tone-mark characters for display:
 `ˊ` U+02CA, `ˇ` U+02C7, `ˋ` U+02CB, `˙` U+02D9 (spacing modifier letters —
 **not** combining diacritics).
 
@@ -472,8 +514,9 @@ Final sweep before the user ships it.
 ## Decision log (user: veto anything here)
 
 1. **Keyboard game = fourth tab** (after Anki), labeled 鍵盤 Keyboard.
-2. **Layout = Dachen (大千)**, Apple's Zhuyin layout — confirmed by two web
-   sources + the user's anchor examples. Agent re-verifies at implementation.
+2. **Layout = Dachen (大千)**, Apple's Zhuyin layout — **user-provided and
+   confirmed 2026-12-08** (the T3.1 table is authoritative; matches two web
+   sources + the user's anchor examples). Do not re-derive.
 3. **Game shows the target zhuyin as a guide** (ghost line) — this is a sticker-
    position learning aid, not a recall test. (If the user later wants a
    hide-the-answer recall mode, that's a new task.)
