@@ -1,0 +1,24 @@
+Third-party data used in this project
+=====================================
+
+1. SC-TOP 華語八千詞表 (TOCFL vocabulary list, 2024-09)
+   - Source: official TOCFL vocabulary workbook published by the
+     Language Testing Center / SC-TOP (華語八千詞表20240923.xlsx).
+   - Used in: dict-src/tocfl-*.tsv, zhuyin-dict.js, tocfl-data.js,
+     tocfl.html (words, pinyin, parts of speech, level structure, and the
+     任務領域 Context categories for Novice 1 – Level 2).
+
+2. CC-CEDICT
+   - © CC BY-SA 4.0 International License
+   - https://creativecommons.org/licenses/by-sa/4.0/
+   - https://github.com/rhcarvalho/cedict (mirror of the MDBG community
+     dictionary; original CEDICT © 1997, 1998 Paul Andrew Denisowski).
+   - Used in: tocfl-data.js (English translations for the 7,517 TOCFL words,
+     plus zhuyin derived from the official pinyin). The translation content
+     baked into tocfl-data.js is a derivative of CC-CEDICT and is therefore
+     distributed under CC BY-SA 4.0; the build script build_tocfl_data.py
+     reproduces it from source.
+
+3. Unihan database (Unicode Consortium)
+   - Used for validation only during dataset builds (stroke counts, radical
+     membership, kMandarin readings). No Unihan data is shipped.

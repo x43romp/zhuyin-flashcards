@@ -1,20 +1,29 @@
-# 注音符號 · Zhuyin Flashcards + 部首 · Radicals Flashcards
+# 注音符號 · Zhuyin Flashcards + 部首 · Radicals Flashcards + TOCFL 詞彙
 
-Two single-file web apps for learning Traditional Chinese, side by side:
+Three single-file web apps for learning Traditional Chinese, side by side:
 
 - **`index.html`** — the 37 Zhuyin (Bopomofo) phonetic symbols.
 - **`radicals.html`** — 99 core radicals of the 214 Kangxi set.
+- **`tocfl.html`** — the official TOCFL 華語八千詞表 vocabulary (7,517 words).
 
-No build step, no dependencies — each page is one self-contained HTML file,
-and a nav bar in the top-right of each page links to the other.
+No build step, no dependencies — each page is one HTML file (the Zhuyin page
+additionally loads its expandable dictionary, `zhuyin-dict.js`; the TOCFL page
+loads its word data, `tocfl-data.js`), and a nav bar in the top-right of each
+page links to the other two.
 
 ## Features
 
-- **Flip mode** — browse all 37 symbols in a card grid; tap a card to flip it and
-  see the pinyin, an example word with tone marks, an English meaning, and a
-  pronunciation hint. Cards you flip are marked *learned* (saved in your browser
-  via `localStorage`). A **🔀 Shuffle** button scrambles the card order (your
-  *learned* marks stay attached to the right symbols).
+- **Cards mode** — browse all 37 symbols in a card grid; tap a card to open a
+  detail popup with the pinyin, an example word with tone marks, an English
+  meaning, and a pronunciation hint — easy to read, no flipping. Cards you open
+  are marked *learned* (saved in your browser via `localStorage`). A **🔀 Shuffle**
+  button scrambles the card order (your *learned* marks stay attached to the
+  right symbols).
+- **🔊 Auto-hear** — a **🔊 Auto** toggle in Cards, Quiz, and Anki: when it's
+  on, the app speaks for you — the example word when you open a card, right
+  after you pick a quiz answer, and when you reveal an Anki card. Works in
+  Safari and Chromium-based browsers; on Firefox-based browsers the 🔊 buttons
+  are hidden automatically (see Notes).
 - **Anki mode** — spaced-repetition review. The card shows the symbol first;
   tap it (or press `Space`/`Enter`) to reveal the answer, then grade yourself
   with **Again** (red), **Okay** (yellow), or **Easy** (green) — or swipe
@@ -49,28 +58,64 @@ and a nav bar in the top-right of each page links to the other.
   sentence is shown as a strip of characters and queued one-by-one onto the same
   keyboard. As you correctly type each character's zhuyin, that character gets
   **struck through** in the strip, and the current character is highlighted. Finish
-  the sentence for a completion summary. Characters outside the built-in test set
-  are greyed out and skipped (the shipped test set covers 吳卓源精神分裂); the queue
-  system is designed to be extended to a full dictionary later.
+  the sentence for a completion summary. Characters not in the dictionary are
+  greyed out and skipped. The dictionary is a separate, expandable file —
+  see [The dictionary](#the-dictionary-zhuyin-dictjs) below.
+
+## The dictionary (`zhuyin-dict.js`)
+
+Practice-mode character data lives in a standalone, expandable dictionary —
+currently **2,563 characters**: the 吳卓源 / 精神分裂 test set plus the full
+TOCFL (華語八千詞表) character lists for every band.
+
+- **`zhuyin-dict.js`** — the data: one entry per character,
+  `"字": { py: "zì", zy: "ㄗ" }` (pinyin with tone marks + bopomofo symbols
+  without the tone mark). Generated — don't edit by hand.
+- **`dict-src/*.tsv`** — human-editable sources: one character per line,
+  `<char><TAB><pinyin>`. `test-set.tsv` is the original test sentence; the
+  `tocfl-*.tsv` files (novice / band-a / band-b / band-c) hold the TOCFL
+  vocabulary characters by band. Add a new TSV per word list as it grows.
+- **`extract_tocfl.py`** — regenerates the `tocfl-*.tsv` files from the
+  official SC-TOP 華語八千詞表 spreadsheet (`pip3 install pypinyin openpyxl`;
+  it downloads the source ZIP if missing). Run `python3 extract_tocfl.py --all`.
+- **`build_dict.py`** — regenerates the dictionary: `python3 build_dict.py`.
+  It converts pinyin → zhuyin by rule and validates every run against 200+
+  known-good readings (the app's 37 deck examples, the practice test set, and
+  common characters covering every tricky rule), so a bad source line fails
+  the build instead of shipping silently.
+
+**Reading policy.** Each character's reading is resolved in this order: a
+hand-adjudicated `CORRECTIONS` table (fixing a handful of typos and misaligned
+cells in the official spreadsheet, e.g. 期 qí→qī), then the official list's
+own single-character pinyin, then the most common dictionary reading
+(pypinyin). Polyphonic characters carry the official annotation when there is
+one, otherwise the most common reading. Every final reading is validated with
+the builder's converter, so nothing unconvertible ships.
+
+To add characters: append lines to the right TSV (or add a new one and list it
+in `SOURCES` in `build_dict.py`), then re-run the builder. Characters already
+in the dictionary are never overwritten — earlier sources win, so later bands
+can only add.
 
 ## Radicals page (`radicals.html`)
 
-The same flip / quiz / Anki pattern, applied to the radicals that make up
+The same cards / quiz / Anki pattern, applied to the radicals that make up
 Traditional Chinese characters:
 
 - **99 curated Kangxi radicals** (a phased core set of the 214), grouped into
   11 meaning families: People & Body, Nature & Sky, Plants, Animals,
   Food & Drink, Tools & Objects, Buildings & Places, Movement, Speech & Mind,
   Money & Treasure, Basics & Numbers.
-- **Flip mode** — each card shows the radical glyph, its Kangxi number, stroke
-  count and family badge; flip it for the name + pinyin, meaning, two or three
-  example characters with pinyin, and confusion-buster tips (e.g. left 阝 =
-  阜 #170 "mound" vs right 阝 = 邑 #163 "city"; 礻 #113 "spirit/rites" vs
-  衤 #145 "clothing").
+- **Cards mode** — each card shows the radical glyph, its Kangxi number, stroke
+  count and family badge; tap it for a detail popup with the name + pinyin,
+  meaning, two or three example characters with pinyin, and confusion-buster
+  tips (e.g. left 阝 = 阜 #170 "mound" vs right 阝 = 邑 #163 "city";
+  礻 #113 "spirit/rites" vs 衤 #145 "clothing").
 - **Quiz mode** — four directions, cycled with the ↻ button:
   glyph → meaning, meaning → glyph, glyph → name, and
   **character → radical** ("which radical is in this character?"). Same
-  scoring/streak/keyboard shortcuts as the Zhuyin quiz.
+  scoring/streak/keyboard shortcuts as the Zhuyin quiz, plus a **↺ Reset**
+  button that restarts the current run.
 - **Anki mode** — identical spaced-repetition flow (tap/swipe/keys `1` `2`
   `3`, ↺ Reset), with its own schedule store.
 - **🗂 Families** — the radical-page equivalent of the Zhuyin zones menu:
@@ -84,10 +129,67 @@ Progress is stored under separate `localStorage` keys
 (`radicals-learned-v1`, `radicals-fams-v1`, `radicals-srs-v1`) — it never
 mixes with the Zhuyin page's progress.
 
+## TOCFL page (`tocfl.html`)
+
+The official **TOCFL 華語八千詞表** (2024-09) vocabulary — **7,517 words**
+across the 7 official levels (Novice 1/2, Level 1–5) — with four tabs:
+
+- **詞彙 Vocabulary** — level sub-tabs (Novice 1 … Level 5, plus *All*), a
+  category filter (the official 任務領域 domains for Novice 1–Level 2;
+  keyword-derived categories for the upper levels), a search box, and a
+  **🔀 Shuffle** button that scrambles the list (the order sticks to the
+  current filter). A **Pinyin / Zhuyin** reading toggle switches the table's
+  reading column and the card view between the two scripts.
+  Toggle between **Table view** (word · reading · translation · category) and
+  **Card view** (word + reading, tap for a detail popup with pinyin, zhuyin,
+  level, category, meaning, part of speech, and a 🔊 button). In multi-character
+  words, every character is individually clickable — tap 學 inside 學生 for the
+  學 character card (reading, level, and every word it appears in).
+- **小測 Quiz** — multiple choice in three directions (word → pinyin,
+  word → meaning, pinyin → word), score/streak tracking, keys `1`–`4` +
+  `Enter`, and a **↺ Reset** button. Switching the Vocabulary tab's reading
+  toggle to Zhuyin turns the directions into **word → zhuyin / zhuyin → word**
+  for zhuyin practice; answer options always match the prompt's syllable count
+  (a two-syllable word never gets one-syllable distractors). A **📚 Word Bank**
+  button lets you type the characters you know; the quiz then only tests words
+  built entirely from those characters, and the **🗂 Levels** (zone) filter is
+  disabled while the bank is in use.
+- **復習 Anki** — the same pool as the quiz (word bank / levels apply), with
+  tap/swipe/keys reveal-and-grade spaced repetition and its own schedule
+  store (`tocfl-srs-v1`). The flipped back shows the original word again
+  alongside its reading and meaning.
+- **🔊 Auto-hear** — the same Auto toggle as the Zhuyin page, in three places:
+  Vocabulary (says the word when you open it — table row or card), Quiz (says
+  the word right after you pick an answer), and Anki (says the word when you
+  reveal).
+- **程度 Level** — paste any Chinese text (a song lyric, an article) and press
+  **Analyze difficulty**: every character is classified by its first appearance
+  level in the official list, shown as a stacked bar + percentage chips
+  (e.g. *Novice 1 72% | Novice 2 12% | …*), a dominant-band summary, and the
+  list of characters not in the 八千詞表. The pasted text is also rendered
+  inline with each character highlighted in its level's color (green for
+  Novice 1, warming to red for Level 5, grey for unlisted).
+
+Word data lives in **`tocfl-data.js`** (generated — don't edit by hand).
+Regenerate with `python3 build_tocfl_data.py` (needs the official xlsx and a
+CC-CEDICT download; see the script header).
+
+**Data & licensing.** Words, pinyin, parts of speech and the Novice–Level-2
+categories come from the official SC-TOP 華語八千詞表. English translations come
+from **CC-CEDICT** (© CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/);
+zhuyin is derived from the official pinyin. `tocfl-data.js` and the repo carry
+the attribution accordingly.
+
+Progress is stored under separate `localStorage` keys
+(`tocfl-bank-v1`, `tocfl-levels-v1`, `tocfl-srs-v1`) — it never mixes with the
+other pages' progress.
+
 ## Host on GitHub Pages
 
 1. Create a new repository on GitHub (e.g. `zhuyin-flashcards`).
-2. Upload `index.html`, `radicals.html` (and this README) to the repository root:
+2. Upload `index.html`, `zhuyin-dict.js`, `radicals.html`, `tocfl.html`,
+   `tocfl-data.js` (and this README) to the repository root — `index.html`
+   needs `zhuyin-dict.js` beside it and `tocfl.html` needs `tocfl-data.js`:
    - via the web UI: *Add file → Upload files*, or
    - via git:
      ```bash
@@ -114,5 +216,8 @@ That's it. There is nothing to build; GitHub serves the file as-is.
 
 - Audio uses the Web Speech API (`zh-TW`). Availability varies by browser/OS;
   on machines without a Chinese voice the 🔊 button simply does nothing.
+- **Firefox-based browsers** (Firefox itself and forks like Zen) have unreliable
+  Web Speech TTS, so every 🔊 Hear it / 🔊 Auto button is hidden there
+  automatically. Speech works in Safari and Chromium-based browsers.
 - "Learned" progress, zone selections, and the Anki review schedule are stored
   per-browser in `localStorage` — they are not synced between devices.

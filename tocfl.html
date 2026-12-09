@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOCFL 詞彙 · TOCFL Vocabulary</title>
+<meta name="description" content="TOCFL 華語八千詞表 vocabulary trainer — browse by level, quiz, Anki, and text-level analyzer.">
+<style>
+  :root {
+    --paper: #faf6ee;
+    --card: #fffdf7;
+    --ink: #2b2620;
+    --muted: #8b8174;
+    --line: #e4dccd;
+    --accent: #bf3b2b;        /* cinnabar red, seal-paste */
+    --accent-soft: #f6e3df;
+    --teal: #2e6e63;
+    --teal-soft: #dfece9;
+    --gold: #96692c;
+    --gold-soft: #f3e8d3;
+    --yellow: #a37d0c;
+    --yellow-soft: #f9efcf;
+    --green: #3c7a54;
+    --green-soft: #e0eee5;
+    --red-soft: #f7e2de;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(43,38,32,.06), 0 4px 14px rgba(43,38,32,.07);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+                 "Heiti TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px;
+    padding: 22px 0 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand .zh { font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; }
+  .brand .zh .dot { color: var(--accent); }
+  .brand .en { color: var(--muted); font-size: .95rem; }
+  .tagline { color: var(--muted); font-size: .9rem; }
+  .page-nav { margin-left: auto; display: flex; gap: 6px; align-self: center; }
+  .page-nav a {
+    text-decoration: none; color: var(--muted); font-size: .88rem; font-weight: 600;
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 38px;
+    display: inline-flex; align-items: center;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .page-nav a:hover { border-color: var(--accent); color: var(--accent); }
+  .page-nav a.current { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  @media (max-width: 640px) { .page-nav { margin-left: 0; flex-basis: 100%; } }
+
+  /* ---------- mode tabs ---------- */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 600;
+    font-size: .98rem;
+    min-height: 44px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .tab .sub { font-weight: 400; opacity: .75; font-size: .85em; }
+
+  /* ---------- generic controls ---------- */
+  .ghost-btn {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 7px 16px; font-size: .88rem; color: var(--muted); min-height: 38px;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ghost-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .ghost-btn[disabled]:hover { border-color: var(--line); color: var(--muted); }
+  .ghost-btn.on { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+  .empty-note { color: var(--muted); text-align: center; padding: 30px 10px; }
+  .hidden { display: none !important; }
+
+  .badge {
+    display: inline-block; font-size: .7rem; font-weight: 700;
+    letter-spacing: .06em; padding: 2px 8px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold);
+  }
+  .badge.lvl { background: var(--teal-soft); color: var(--teal); }
+  .badge.cat { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- vocabulary ---------- */
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .subtab {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: .85rem; font-weight: 600; min-height: 36px;
+    color: var(--muted); transition: background .15s, border-color .15s, color .15s;
+  }
+  .subtab:hover { border-color: var(--accent); color: var(--accent); }
+  .subtab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  .vocab-controls {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .select, .search-input {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 8px 14px; font-size: .9rem; color: var(--ink); min-height: 40px;
+    font-family: inherit;
+  }
+  .select { cursor: pointer; padding-right: 28px; }
+  .search-input { flex: 1 1 180px; min-width: 140px; }
+  .search-input:focus, .select:focus { outline: none; border-color: var(--teal); }
+  .view-toggle { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .view-toggle button {
+    background: var(--card); border: none; padding: 8px 16px; font-size: .85rem; font-weight: 600;
+    color: var(--muted); min-height: 40px;
+  }
+  .view-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .vocab-count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+
+  .table-wrap { overflow-x: auto; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+  .vocab-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .vocab-table th {
+    text-align: left; padding: 10px 12px; font-size: .72rem; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--line);
+    position: sticky; top: 0; background: var(--card);
+  }
+  .vocab-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .vocab-table tbody tr { cursor: pointer; }
+  .vocab-table tbody tr:hover { background: var(--paper); }
+  .vocab-table tbody tr:last-child td { border-bottom: none; }
+  .vt-word { font-weight: 700; font-size: 1.15rem; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; white-space: nowrap; }
+  .vt-zy { font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; color: var(--teal); white-space: nowrap; }
+
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .vcard {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px 8px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    min-height: 108px; transition: border-color .15s, transform .12s;
+  }
+  .vcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .vc-word { font-size: 2rem; font-weight: 700; line-height: 1.15; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .vc-zy { font-size: .95rem; color: var(--teal); font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+
+  .more-row { text-align: center; margin-top: 16px; }
+  .more-btn {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 10px 24px; font-size: .9rem; font-weight: 600; min-height: 44px;
+  }
+  .more-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- modal ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 80; background: rgba(43,38,32,.45);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgba(43,38,32,.3); max-width: 460px; width: 100%;
+    max-height: 86vh; overflow: auto; padding: 22px 20px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 1.05rem; }
+  .modal-close {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    width: 36px; height: 36px; font-size: 1rem; color: var(--muted); line-height: 1;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  .wm-word { font-size: 3.4rem; font-weight: 700; line-height: 1.1; text-align: center; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .wm-py { text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+  .wm-zy { text-align: center; font-size: 1.2rem; color: var(--teal); font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; margin-top: 2px; }
+  .wm-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .wm-mean { text-align: center; font-size: 1.05rem; margin: 8px 0 4px; }
+  .wm-row { display: flex; gap: 8px; justify-content: center; align-items: baseline; font-size: .9rem; color: var(--muted); margin-top: 6px; }
+  .wm-row strong { color: var(--ink); font-weight: 700; }
+  .wm-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+  .speak-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 999px; padding: 9px 20px; font-weight: 600; font-size: .9rem; min-height: 42px;
+  }
+  .speak-btn:hover { filter: brightness(1.08); }
+
+  /* ---------- word bank modal ---------- */
+  .wb-area {
+    width: 100%; min-height: 120px; resize: vertical;
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 1.3rem; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+    color: var(--ink);
+  }
+  .wb-area:focus { outline: none; border-color: var(--teal); }
+  .wb-note { color: var(--muted); font-size: .85rem; margin: 10px 0; }
+  .wb-note strong { color: var(--ink); }
+  .wb-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .wb-save {
+    flex: 1; background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink);
+    border-radius: 999px; padding: 10px 16px; font-weight: 700; min-height: 44px;
+  }
+  .wb-save:hover { filter: brightness(1.3); }
+  .wb-clear {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 10px 16px; color: var(--muted); font-weight: 600; min-height: 44px;
+  }
+  .wb-clear:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- level (zones) popup ---------- */
+  .zone-pop {
+    position: fixed; z-index: 60;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 28px rgba(43,38,32,.18);
+    padding: 10px; min-width: 252px; max-height: min(70vh, 480px); overflow: auto;
+  }
+  .zone-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 8px; font-size: .95rem; }
+  .zone-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; }
+  .zone-row:hover { background: var(--paper); }
+  .zone-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .zone-row label { flex: 1; display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+  .zone-row .zb { font-weight: 700; font-size: 1rem; }
+  .zone-row .zname { color: var(--muted); font-size: .85rem; }
+  .zone-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 8px 8px 4px; border-top: 1px solid var(--line); margin-top: 6px; background: var(--card); }
+  .zone-foot .ghost-btn { flex: 1; }
+
+  /* ---------- quiz ---------- */
+  .quiz { max-width: 620px; margin: 0 auto; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  #view-quiz .quiz-top, #view-anki .quiz-top { justify-content: flex-start; }
+  #view-quiz .quiz-top .stats, #view-anki .quiz-top .stats { flex-basis: 100%; }
+  .stats { display: flex; gap: 14px; font-size: .92rem; color: var(--muted); }
+  .stats strong { color: var(--ink); font-size: 1.05rem; }
+  .dir-toggle {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; font-size: .85rem; min-height: 38px;
+  }
+  .dir-toggle:hover { border-color: var(--accent); }
+
+  /* 🔊 Auto-hear toggle + Firefox TTS kill-switch */
+  .auto-btn {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; font-size: .85rem; min-height: 38px;
+    cursor: pointer;
+  }
+  .auto-btn:hover { border-color: var(--accent); }
+  .auto-btn[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  }
+  /* Firefox-based browsers (incl. forks like Zen): Web Speech TTS is
+     unreliable there, so every 🔊 button is hidden. */
+  .no-tts .speak-btn, .no-tts .auto-btn { display: none !important; }
+
+  .qcard {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 30px 20px 24px; text-align: center; margin-bottom: 16px;
+  }
+  .qcard .prompt-label { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .qcard .prompt { font-size: 3.2rem; line-height: 1.2; font-weight: 700; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .qcard .prompt.latin { font-size: 2rem; font-family: inherit; letter-spacing: .02em; }
+  .qcard .prompt.meaning { font-size: 1.5rem; font-family: inherit; font-weight: 700; line-height: 1.35; }
+  .qcard .cat { margin-top: 8px; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
+  .opt {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    padding: 14px 12px; font-size: 1.05rem; font-weight: 700; min-height: 56px; text-align: left;
+    transition: border-color .12s, background .12s, transform .12s; word-break: break-word;
+  }
+  .opt.opt-glyph { font-size: 1.7rem; text-align: center; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .opt:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-1px); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .opt.wrong   { background: var(--red-soft); border-color: var(--accent); color: var(--accent); }
+  .opt .key { display: block; font-size: .68rem; font-weight: 500; color: var(--muted); margin-bottom: 2px; }
+
+  .feedback {
+    margin-top: 16px; background: var(--card); border: 1.5px solid var(--line);
+    border-left: 5px solid var(--accent); border-radius: var(--radius);
+    padding: 14px 16px; display: none; text-align: left;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { border-left-color: var(--green); }
+  .feedback.bad  { border-left-color: var(--accent); }
+  .feedback .verdict { font-weight: 800; margin-bottom: 4px; }
+  .feedback .verdict.good { color: var(--green); }
+  .feedback .verdict.bad { color: var(--accent); }
+  .feedback .detail { font-size: .95rem; }
+  .feedback .detail .ex { font-weight: 700; }
+  .feedback .detail .py { color: var(--muted); }
+  .feedback .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .next-btn {
+    background: var(--ink); color: var(--paper); border: none; border-radius: 999px;
+    padding: 10px 26px; font-weight: 700; font-size: .95rem; min-height: 44px; margin-left: auto;
+  }
+  .next-btn:hover { filter: brightness(1.25); }
+  .next-btn.good { background: var(--green); }
+  .next-btn.bad  { background: var(--accent); }
+  .speak-btn.good { background: var(--green); }
+  .speak-btn.bad  { background: var(--accent); }
+
+  .summary { text-align: center; padding: 40px 20px; }
+  .summary .big { font-size: 3rem; font-weight: 800; }
+  .summary .big span { color: var(--accent); }
+  .summary p { color: var(--muted); }
+  .summary .again {
+    background: var(--accent); color: #fff; border: none; border-radius: 999px;
+    padding: 12px 30px; font-weight: 700; font-size: 1rem; min-height: 48px; margin-top: 14px;
+  }
+
+  /* ---------- anki ---------- */
+  .anki { max-width: 560px; margin: 0 auto; }
+  .anki-card {
+    position: relative; background: var(--card); border: 1.5px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); min-height: 300px;
+    display: flex; align-items: center; justify-content: center; padding: 26px 18px;
+    margin-bottom: 14px; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    cursor: pointer; overflow: hidden;
+  }
+  .anki-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; width: 100%; }
+  .anki-face .badge { display: inline-block; margin-bottom: 2px; }
+  .bopo-big { font-size: 4rem; line-height: 1.15; font-weight: 700; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .tap-hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .anki-back { gap: 5px; }
+  .anki-back .pin { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+  .anki-back .zy { font-size: 1.15rem; color: var(--teal); font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .anki-back .mean { color: var(--ink); font-size: 1rem; }
+  .anki-back .meta { color: var(--muted); font-size: .85rem; }
+  .swipe-hint {
+    position: absolute; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 1.05rem;
+    padding: 8px 14px; border-radius: 10px; opacity: 0; pointer-events: none;
+  }
+  .swipe-hint.left { left: 0; color: var(--accent); background: var(--red-soft); }
+  .swipe-hint.right { right: 0; color: var(--green); background: var(--green-soft); }
+  .anki-btns { display: flex; gap: 10px; margin-bottom: 10px; }
+  .anki-btn { flex: 1; border: 2px solid; border-radius: var(--radius); padding: 14px 6px; font-weight: 800; font-size: 1.02rem; min-height: 56px; transition: transform .1s, filter .12s; }
+  .anki-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .anki-btn.again { background: var(--red-soft); border-color: var(--accent); color: var(--accent); }
+  .anki-btn.okay { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+  .anki-btn.easy { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .anki-help { text-align: center; color: var(--muted); font-size: .84rem; }
+
+  /* ---------- level analyzer ---------- */
+  .level-wrap { max-width: 760px; margin: 0 auto; }
+  .level-input {
+    width: 100%; min-height: 150px; resize: vertical;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    padding: 12px 14px; font-size: 1.15rem; line-height: 1.7; color: var(--ink);
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; margin-bottom: 12px;
+  }
+  .level-input:focus { outline: none; border-color: var(--teal); }
+  .level-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .level-calc {
+    background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink);
+    border-radius: 999px; padding: 11px 28px; font-weight: 700; font-size: .95rem; min-height: 46px;
+  }
+  .level-calc:hover { filter: brightness(1.3); }
+  .level-example { color: var(--muted); font-size: .85rem; background: none; border: none; text-decoration: underline; }
+
+  .level-result { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 18px; }
+  .level-bar { display: flex; height: 22px; border-radius: 999px; overflow: hidden; margin-bottom: 16px; background: var(--line); }
+  .level-seg { height: 100%; }
+  .level-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .lvl-chip {
+    display: inline-flex; align-items: center; gap: 7px; background: var(--paper);
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: .88rem; font-weight: 600;
+  }
+  .lvl-chip .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .lvl-chip .pct { color: var(--muted); font-weight: 700; }
+  .level-summary { color: var(--ink); font-size: .95rem; line-height: 1.5; }
+  .level-summary strong { color: var(--accent); }
+  .level-unknown { margin-top: 12px; color: var(--muted); font-size: .85rem; }
+  .level-unknown .chars { font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; font-size: 1.05rem; color: var(--ink); }
+
+  /* reading-toggle reuse + new bits */
+  .wm-char-link {
+    background: none; border: none; padding: 0 2px; font: inherit; font-weight: 700;
+    cursor: pointer; border-radius: 6px; color: inherit;
+  }
+  .wm-char-link:hover { background: var(--accent-soft); }
+
+  .cm-words-title {
+    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 14px 0 4px;
+  }
+  .cm-word-item {
+    display: flex; gap: 8px; align-items: baseline; padding: 7px 4px;
+    border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px;
+  }
+  .cm-word-item:hover { background: var(--paper); }
+  .cm-word-item .w { font-weight: 700; font-size: 1.15rem; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .cm-word-item .py { color: var(--muted); font-size: .85rem; }
+  .cm-word-item .en { color: var(--ink); font-size: .9rem; }
+
+  .level-hl-label {
+    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .level-hl-text {
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+    font-size: 1.12rem; line-height: 2.1;
+    background: var(--paper); border: 1.5px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 16px;
+  }
+  .level-hl-text .hl { border-radius: 3px; padding: 1px 0; }
+
+  .anki-back .bopo-big { font-size: 2.3rem; }
+  .qcard .prompt.zybig { font-size: 2.2rem; }
+
+  footer {
+    margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .82rem;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  footer a { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <span class="zh">TOCFL 詞彙<span class="dot">。</span></span>
+      <span class="en">TOCFL Vocabulary</span>
+    </div>
+    <span class="tagline">華語八千詞表 — browse, quiz, review, check your level.</span>
+    <nav class="page-nav" aria-label="Pages">
+      <a href="index.html" title="Zhuyin (Bopomofo) flashcards">Zhuyin</a>
+      <a href="radicals.html" title="Radicals flashcards">Radicals</a>
+      <a href="tocfl.html" class="current" title="TOCFL vocabulary">TOCFL</a>
+    </nav>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="TOCFL mode">
+    <button class="tab" id="tab-vocab" role="tab" aria-selected="true">詞彙 <span class="sub">Vocabulary</span></button>
+    <button class="tab" id="tab-quiz" role="tab" aria-selected="false">小測 <span class="sub">Quiz</span></button>
+    <button class="tab" id="tab-anki" role="tab" aria-selected="false">復習 <span class="sub">Anki</span></button>
+    <button class="tab" id="tab-level" role="tab" aria-selected="false">程度 <span class="sub">Level</span></button>
+  </nav>
+
+  <!-- ============ VOCABULARY ============ -->
+  <section id="view-vocab" role="tabpanel" aria-labelledby="tab-vocab">
+    <div class="subtabs" id="vocab-subtabs" role="tablist" aria-label="TOCFL level"></div>
+    <div class="vocab-controls">
+      <select class="select" id="vocab-cat" aria-label="Filter by category"></select>
+      <input class="search-input" id="vocab-search" type="search" placeholder="Search word, pinyin, translation…" autocomplete="off" />
+      <div class="view-toggle" role="group" aria-label="View">
+        <button id="view-table" aria-pressed="true">☰ Table</button>
+        <button id="view-cards" aria-pressed="false">▦ Cards</button>
+      </div>
+      <div class="view-toggle" role="group" aria-label="Reading">
+        <button class="read-py" aria-pressed="true" title="Show pinyin">Pinyin</button>
+        <button class="read-zy" aria-pressed="false" title="Show zhuyin">Zhuyin</button>
+      </div>
+      <button class="ghost-btn" id="vocab-shuffle" title="Shuffle the word order">🔀 Shuffle</button>
+      <button class="auto-btn" id="vocab-auto" aria-pressed="false" title="Auto-hear: say the word when you open it">🔊 Auto</button>
+      <span class="vocab-count" id="vocab-count"></span>
+    </div>
+    <div class="table-wrap" id="vocab-table-wrap"></div>
+    <div class="vocab-grid hidden" id="vocab-grid"></div>
+    <div class="more-row hidden" id="more-row">
+      <button class="more-btn" id="vocab-more">Show more</button>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
+    <div class="quiz">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Q <strong id="q-num">1</strong>/<strong id="q-total">0</strong></span>
+          <span>Score <strong id="q-score">0</strong></span>
+          <span>Streak <strong id="q-streak">0</strong></span>
+        </div>
+        <button class="dir-toggle" id="dir-toggle" title="Switch question direction">↻ Word → Pinyin</button>
+        <button class="ghost-btn" id="quiz-reset" title="Restart the quiz">↺ Reset</button>
+        <button class="auto-btn" id="q-auto" aria-pressed="false" title="Auto-hear: say the word after you answer">🔊 Auto</button>
+        <div class="view-toggle" role="group" aria-label="Reading">
+          <button class="read-py" aria-pressed="true" title="Quiz with pinyin">Pinyin</button>
+          <button class="read-zy" aria-pressed="false" title="Quiz with zhuyin">Zhuyin</button>
+        </div>
+        <button class="ghost-btn" id="bank-btn-quiz" title="Set the characters you know">📚 Word Bank <span class="bc"></span></button>
+        <button class="ghost-btn zone-btn" id="zones-btn-quiz" aria-haspopup="true" aria-expanded="false">🗂 Levels <span class="zcount"></span></button>
+      </div>
+
+      <div id="quiz-area">
+        <p id="quiz-empty" class="empty-note hidden">No words to quiz. Turn on at least one level, or set a word bank.</p>
+        <div id="quiz-body">
+          <div class="qcard">
+            <div class="prompt-label" id="prompt-label">Which pinyin is this?</div>
+            <div class="prompt" id="q-prompt">我</div>
+            <div class="cat" id="q-cat"></div>
+          </div>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback" role="status">
+            <div class="verdict" id="fb-verdict"></div>
+            <div class="detail" id="fb-detail"></div>
+            <div class="row">
+              <button class="speak-btn" id="fb-speak">🔊 Hear it</button>
+              <button class="next-btn" id="next-btn">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="summary" class="summary hidden">
+        <div class="big"><span id="final-score">0</span> / <span id="final-total">0</span></div>
+        <p id="summary-line"></p>
+        <button class="again" id="again-btn">Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANKI ============ -->
+  <section id="view-anki" role="tabpanel" aria-labelledby="tab-anki" class="hidden">
+    <div class="anki">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Due <strong id="anki-due">0</strong></span>
+          <span>Left <strong id="anki-left">0</strong></span>
+          <span>Session <strong id="anki-reviewed">0</strong></span>
+        </div>
+        <button class="ghost-btn" id="bank-btn-anki" title="Set the characters you know">📚 Word Bank <span class="bc"></span></button>
+        <button class="ghost-btn zone-btn" id="zones-btn-anki" aria-haspopup="true" aria-expanded="false">🗂 Levels <span class="zcount"></span></button>
+        <button class="ghost-btn" id="anki-reset" title="Clear the review schedule (all cards due now)">↺ Reset</button>
+        <button class="auto-btn" id="anki-auto" aria-pressed="false" title="Auto-hear: say the word when you reveal">🔊 Auto</button>
+      </div>
+
+      <p id="anki-empty" class="empty-note hidden">No words to review. Turn on at least one level, or set a word bank.</p>
+
+      <div id="anki-play" class="hidden">
+        <div class="anki-card" id="anki-card" tabindex="0" role="button" aria-label="Flashcard. Tap or press Enter to reveal the answer.">
+          <div class="anki-face anki-front" id="anki-front">
+            <span id="anki-cat"></span>
+            <span class="bopo-big" id="anki-word">我</span>
+            <span class="tap-hint">Tap to reveal</span>
+          </div>
+          <div class="anki-face anki-back hidden" id="anki-back">
+            <span class="bopo-big" id="anki-back-word"></span>
+            <span class="pin" id="anki-py"></span>
+            <span class="zy" id="anki-zy"></span>
+            <span class="mean" id="anki-mean"></span>
+            <span class="meta" id="anki-meta"></span>
+          </div>
+          <div class="swipe-hint left" id="swipe-left" aria-hidden="true">⟲ Again</div>
+          <div class="swipe-hint right" id="swipe-right" aria-hidden="true">Easy ⟳</div>
+        </div>
+        <div class="anki-btns hidden" id="anki-btns">
+          <button class="anki-btn again" id="anki-again">Again</button>
+          <button class="anki-btn okay" id="anki-okay">Okay</button>
+          <button class="anki-btn easy" id="anki-easy">Easy</button>
+        </div>
+        <p class="anki-help">Tap the card to reveal · Keys 1 / 2 / 3 = Again / Okay / Easy · Swipe left = Again · Swipe right = Easy</p>
+      </div>
+
+      <div id="anki-done" class="summary hidden">
+        <div class="big">🎉</div>
+        <p id="anki-done-line"></p>
+        <button class="again" id="anki-again-btn">Start a new session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL ============ -->
+  <section id="view-level" role="tabpanel" aria-labelledby="tab-level" class="hidden">
+    <div class="level-wrap">
+      <textarea class="level-input" id="lvl-input" placeholder="Paste a song lyric, article, or any Chinese text here…&#10;多行文字都可以。" spellcheck="false"></textarea>
+      <div class="level-actions">
+        <button class="level-calc" id="lvl-calc">Analyze difficulty</button>
+        <button class="level-example" id="lvl-example">Load an example</button>
+        <span class="vocab-count" id="lvl-stat"></span>
+      </div>
+      <div class="level-result hidden" id="lvl-result">
+        <div class="level-bar" id="lvl-bar" aria-hidden="true"></div>
+        <div class="level-hl-label">Your text, highlighted by level</div>
+        <div class="level-hl-text hidden" id="lvl-text"></div>
+        <div class="level-chips" id="lvl-chips"></div>
+        <div class="level-summary" id="lvl-summary"></div>
+        <div class="level-unknown hidden" id="lvl-unknown"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>華語八千詞表 · 7,517 words · SC-TOP official list</span>
+    <span>Works offline · progress saved in your browser</span>
+  </footer>
+</div>
+
+<!-- word detail popup -->
+<div class="modal-overlay hidden" id="word-modal" role="dialog" aria-modal="true" aria-label="Word details">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Word details</h2>
+      <button class="modal-close" id="wm-close" aria-label="Close">✕</button>
+    </div>
+    <div class="wm-word" id="wm-word"></div>
+    <div class="wm-py" id="wm-py"></div>
+    <div class="wm-zy" id="wm-zy"></div>
+    <div class="wm-badges">
+      <span class="badge lvl" id="wm-level"></span>
+      <span class="badge cat" id="wm-cat"></span>
+    </div>
+    <div class="wm-mean" id="wm-mean"></div>
+    <div class="wm-row" id="wm-pos-row"><span>Part of speech:</span> <strong id="wm-pos"></strong></div>
+    <div class="wm-actions">
+      <button class="speak-btn" id="wm-speak">🔊 Hear it</button>
+    </div>
+  </div>
+</div>
+
+<!-- character detail popup (opened from a multi-char word) -->
+<div class="modal-overlay hidden" id="char-modal" role="dialog" aria-modal="true" aria-label="Character details" style="z-index:90">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Character</h2>
+      <button class="modal-close" id="cm-close" aria-label="Close">✕</button>
+    </div>
+    <div class="wm-word" id="cm-char"></div>
+    <div class="wm-py" id="cm-py"></div>
+    <div class="wm-zy" id="cm-zy"></div>
+    <div class="wm-badges">
+      <span class="badge lvl" id="cm-level"></span>
+    </div>
+    <div id="cm-words"></div>
+    <div class="wm-actions">
+      <button class="speak-btn" id="cm-speak">🔊 Hear it</button>
+    </div>
+  </div>
+</div>
+
+<!-- word bank modal -->
+<div class="modal-overlay hidden" id="bank-modal" role="dialog" aria-modal="true" aria-label="Word bank">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📚 Word Bank</h2>
+      <button class="modal-close" id="wb-close" aria-label="Close">✕</button>
+    </div>
+    <p class="wb-note">Type the <strong>characters you already know</strong> (they will be kept as-is). The Quiz and Anki tabs will then only test words built entirely from these characters — and the 🗂 Levels filter is turned off while the bank is in use.</p>
+    <textarea class="wb-area" id="wb-input" placeholder="例如：我你他是好學習" spellcheck="false"></textarea>
+    <p class="wb-note" id="wb-count"></p>
+    <div class="wb-actions">
+      <button class="wb-save" id="wb-save">Save word bank</button>
+      <button class="wb-clear" id="wb-clear">Clear bank</button>
+    </div>
+  </div>
+</div>
+
+<!-- level (zone) picker popup -->
+<div class="zone-pop hidden" id="zone-pop" role="dialog" aria-label="Choose levels"></div>
+
+<script src="zhuyin-dict.js"></script>
+<script src="tocfl-data.js"></script>
+<script>
+"use strict";
+
+/* ================= data ================= */
+const WORDS = TOCFL_DATA.words;
+const LEVELS = TOCFL_DATA.levels;                 // ["Novice 1", ..., "Level 5"]
+const CHARLVL = TOCFL_DATA.charLvl;               // { char: levelIndex }
+const LEVEL_ZH = ["準備級一級", "準備級二級", "入門級", "基礎級", "進階級", "高階級", "流利級"];
+const LEVEL_COLORS = ["#3c7a54", "#2e6e63", "#96692c", "#a37d0c", "#bf3b2b", "#9a2f22", "#7a251b"];
+const UNLISTED_COLOR = "#8b8174";
+const CJK = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function primaryPy(it) { return it.py.split("/")[0]; }
+function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+/* Firefox-based browsers (Firefox itself and forks like Zen) have unreliable
+   Web Speech TTS — when detected, body gets .no-tts (hiding every 🔊 button
+   via CSS) and speak() becomes a no-op. */
+const TTS_BLOCKED = (function () {
+  const ua = navigator.userAgent || "";
+  if (/Firefox/i.test(ua)) return true;
+  return typeof navigator.buildID !== "undefined"; /* Gecko-only property */
+})();
+if (TTS_BLOCKED && document.body) document.body.classList.add("no-tts");
+
+function speak(text) {
+  if (TTS_BLOCKED) return;
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW";
+    u.rate = 0.75;
+    const vs = Array.from(speechSynthesis.getVoices());
+    const v = vs.find((x) => /^zh[-_]TW/i.test(x.lang)) || vs.find((x) => /^zh/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { /* speech unavailable — ignore */ }
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices(); /* prime the voice list */
+
+/* ================= storage ================= */
+const BANK_STORE = String.fromCharCode(116,111,99,102,108,45,98,97,110,107,45,118,49);      // "tocfl-bank-v1"
+const LEVEL_STORE = String.fromCharCode(116,111,99,102,108,45,108,101,118,101,108,115,45,118,49); // "tocfl-levels-v1"
+const SRS_STORE = String.fromCharCode(116,111,99,102,108,45,115,114,115,45,118,49);          // "tocfl-srs-v1"
+
+/* word bank: set of known characters */
+let bankChars = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(BANK_STORE));
+  if (Array.isArray(saved)) bankChars = new Set(saved);
+} catch (e) {}
+function saveBank() {
+  try { localStorage.setItem(BANK_STORE, JSON.stringify([...bankChars])); } catch (e) {}
+}
+function bankActive() { return bankChars.size > 0; }
+
+/* levels (the "zones" for quiz/anki) */
+let enabledLevels = new Set(LEVELS.map((_, i) => i));
+try {
+  const saved = JSON.parse(localStorage.getItem(LEVEL_STORE));
+  if (Array.isArray(saved) && saved.length) enabledLevels = new Set(saved);
+} catch (e) {}
+function saveLevels() {
+  try { localStorage.setItem(LEVEL_STORE, JSON.stringify([...enabledLevels])); } catch (e) {}
+}
+
+/* srs */
+const SRS_DAY = 24 * 60 * 60 * 1000;
+let srs = {};
+try { srs = JSON.parse(localStorage.getItem(SRS_STORE)) || {}; } catch (e) { srs = {}; }
+function saveSrs() {
+  try { localStorage.setItem(SRS_STORE, JSON.stringify(srs)); } catch (e) {}
+}
+function srsState(i) {
+  if (!srs[i]) srs[i] = { e: 2.5, iv: 0, due: 0, reps: 0 };
+  return srs[i];
+}
+
+/* ================= pools ================= */
+function allIndices() { return WORDS.map((_, i) => i); }
+
+function wordReadable(i) {
+  const w = WORDS[i].w;
+  let has = false;
+  for (const ch of w) {
+    if (CJK.test(ch)) { has = true; if (!bankChars.has(ch)) return false; }
+  }
+  return has;
+}
+function quizPool() {
+  if (bankActive()) return allIndices().filter(wordReadable);
+  return allIndices().filter((i) => enabledLevels.has(WORDS[i].lvl));
+}
+
+/* ================= vocabulary ================= */
+let vocabLevel = 0;          // 0..6, or "all"
+let vocabCat = "all";
+let vocabView = "table";     // "table" | "cards"
+let vocabQuery = "";
+const RENDER_CAP = 200;
+let vocabShown = RENDER_CAP;
+
+function buildSubtabs() {
+  const box = $("vocab-subtabs");
+  box.innerHTML = "";
+  const mk = (label, value) => {
+    const b = document.createElement("button");
+    b.className = "subtab";
+    b.setAttribute("role", "tab");
+    b.textContent = label;
+    const on = vocabLevel === value;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.addEventListener("click", () => {
+      vocabLevel = value; vocabCat = "all"; vocabShown = RENDER_CAP;
+      buildSubtabs(); buildCatOptions(); renderVocab();
+    });
+    box.appendChild(b);
+  };
+  LEVELS.forEach((name, i) => mk(name, i));
+  mk("All", "all");
+}
+
+function vocabPoolByLevel() {
+  if (vocabLevel === "all") return allIndices();
+  return allIndices().filter((i) => WORDS[i].lvl === vocabLevel);
+}
+
+function buildCatOptions() {
+  const sel = $("vocab-cat");
+  const counts = {};
+  vocabPoolByLevel().forEach((i) => { const c = WORDS[i].cat; counts[c] = (counts[c] || 0) + 1; });
+  const cats = Object.keys(counts).sort((a, b) => a.localeCompare(b));
+  sel.innerHTML = "";
+  const optAll = document.createElement("option");
+  optAll.value = "all";
+  optAll.textContent = "All categories (" + vocabPoolByLevel().length + ")";
+  sel.appendChild(optAll);
+  cats.forEach((c) => {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = c + " (" + counts[c] + ")";
+    sel.appendChild(o);
+  });
+  sel.value = vocabCat;
+}
+
+function vocabFiltered() {
+  let pool = vocabPoolByLevel();
+  if (vocabCat !== "all") pool = pool.filter((i) => WORDS[i].cat === vocabCat);
+  const q = vocabQuery.trim().toLowerCase();
+  if (q) {
+    pool = pool.filter((i) => {
+      const it = WORDS[i];
+      return it.w.toLowerCase().includes(q) || it.py.toLowerCase().includes(q) ||
+             it.en.toLowerCase().includes(q) || it.zy.includes(q);
+    });
+  }
+  return pool;
+}
+
+let vocabOrder = null;
+function vocabKey() { return vocabLevel + "|" + vocabCat + "|" + vocabQuery.trim(); }
+function orderedPool() {
+  const pool = vocabFiltered();
+  if (vocabOrder && vocabOrder.key === vocabKey()) {
+    const set = new Set(pool);
+    const kept = vocabOrder.order.filter((i) => set.has(i));
+    if (kept.length === pool.length) return kept;
+  }
+  return pool;
+}
+
+function renderVocab() {
+  const pool = orderedPool();
+  $("vocab-count").textContent = "Showing " + Math.min(vocabShown, pool.length) + " of " + pool.length;
+  const items = pool.slice(0, vocabShown);
+  if (vocabView === "table") {
+    $("vocab-table-wrap").classList.remove("hidden");
+    $("vocab-grid").classList.add("hidden");
+    renderTable(items);
+  } else {
+    $("vocab-table-wrap").classList.add("hidden");
+    $("vocab-grid").classList.remove("hidden");
+    renderCards(items);
+  }
+  $("more-row").classList.toggle("hidden", pool.length <= vocabShown);
+  $("vocab-more").textContent = "Show more (" + (pool.length - vocabShown) + " left)";
+}
+
+function renderTable(items) {
+  const readHead = reading === "zy" ? "Zhuyin" : "Pinyin";
+  let html = '<table class="vocab-table"><thead><tr>' +
+    "<th>Word</th><th>" + readHead + "</th><th>Translation</th><th>Category</th>" +
+    "</tr></thead><tbody>";
+  items.forEach((i) => {
+    const it = WORDS[i];
+    const read = reading === "zy" ? it.zy : it.py;
+    html += '<tr data-i="' + i + '">' +
+      '<td class="vt-word">' + esc(it.w) + "</td>" +
+      '<td class="' + (reading === "zy" ? "vt-zy" : "") + '">' + esc(read) + "</td>" +
+      "<td>" + esc(it.en) + "</td>" +
+      "<td>" + esc(it.cat) + "</td>" +
+      "</tr>";
+  });
+  html += "</tbody></table>";
+  const wrap = $("vocab-table-wrap");
+  wrap.innerHTML = html;
+  wrap.querySelectorAll("tr[data-i]").forEach((tr) => {
+    tr.addEventListener("click", () => openWordModal(Number(tr.dataset.i)));
+  });
+}
+
+function renderCards(items) {
+  const grid = $("vocab-grid");
+  grid.innerHTML = "";
+  items.forEach((i) => {
+    const it = WORDS[i];
+    const card = document.createElement("button");
+    card.className = "vcard";
+    card.setAttribute("aria-label", it.w + ", " + it.py + ". Open details.");
+    card.innerHTML = '<span class="vc-word">' + esc(it.w) + '</span><span class="vc-zy">' + esc(reading === "zy" ? it.zy : it.py) + "</span>";
+    card.addEventListener("click", () => openWordModal(i));
+    grid.appendChild(card);
+  });
+}
+
+$("vocab-cat").addEventListener("change", (e) => {
+  vocabCat = e.target.value; vocabShown = RENDER_CAP; renderVocab();
+});
+$("vocab-search").addEventListener("input", (e) => {
+  vocabQuery = e.target.value; vocabShown = RENDER_CAP; renderVocab();
+});
+$("view-table").addEventListener("click", () => setView("table"));
+$("view-cards").addEventListener("click", () => setView("cards"));
+function setView(v) {
+  vocabView = v;
+  $("view-table").setAttribute("aria-pressed", v === "table" ? "true" : "false");
+  $("view-cards").setAttribute("aria-pressed", v === "cards" ? "true" : "false");
+  renderVocab();
+}
+$("vocab-more").addEventListener("click", () => { vocabShown += RENDER_CAP; renderVocab(); });
+$("vocab-shuffle").addEventListener("click", () => {
+  vocabOrder = { key: vocabKey(), order: shuffle(vocabFiltered()) };
+  vocabShown = RENDER_CAP;
+  renderVocab();
+});
+
+/* ---------- word detail popup ---------- */
+let modalWord = "";
+function openWordModal(i) {
+  const it = WORDS[i];
+  modalWord = it.w;
+  if (vocabAuto) speak(it.w);
+  const charCount = [...it.w].filter((c) => CJK.test(c)).length;
+  if (charCount >= 2) {
+    $("wm-word").innerHTML = [...it.w].map((c) =>
+      CJK.test(c)
+        ? '<button class="wm-char-link" data-ch="' + esc(c) + '" title="See the ' + esc(c) + ' character card">' + esc(c) + "</button>"
+        : esc(c)
+    ).join("");
+    $("wm-word").querySelectorAll(".wm-char-link").forEach((b) =>
+      b.addEventListener("click", () => openCharModal(b.dataset.ch))
+    );
+  } else {
+    $("wm-word").textContent = it.w;
+  }
+  $("wm-py").textContent = it.py;
+  $("wm-zy").textContent = it.zy;
+  $("wm-mean").textContent = it.en;
+  $("wm-level").textContent = LEVELS[it.lvl] + " · " + LEVEL_ZH[it.lvl];
+  $("wm-cat").textContent = it.cat;
+  $("wm-pos").textContent = it.pos || "";
+  $("wm-pos-row").style.display = it.pos ? "" : "none";
+  $("word-modal").classList.remove("hidden");
+}
+function closeWordModal() { $("word-modal").classList.add("hidden"); }
+$("wm-close").addEventListener("click", closeWordModal);
+$("wm-speak").addEventListener("click", () => speak(modalWord));
+$("word-modal").addEventListener("click", (e) => { if (e.target === $("word-modal")) closeWordModal(); });
+
+/* ---------- character detail popup (opened from multi-char words) ---------- */
+const CHAR_TONE = {
+  "ā": 1, "á": 2, "ǎ": 3, "à": 4, "ē": 1, "é": 2, "ě": 3, "è": 4,
+  "ī": 1, "í": 2, "ǐ": 3, "ì": 4, "ō": 1, "ó": 2, "ǒ": 3, "ò": 4,
+  "ū": 1, "ú": 2, "ǔ": 3, "ù": 4, "ǖ": 1, "ǘ": 2, "ǚ": 3, "ǜ": 4,
+  "ĭ": 3, "ŏ": 3, "ŭ": 3, "ń": 2, "ň": 3, "ǹ": 4,
+};
+const CHAR_MARK = { 1: "", 2: "ˊ", 3: "ˇ", 4: "ˋ", 0: "˙" };
+const CHAR_WORDS = {};
+WORDS.forEach((it, i) => {
+  for (const ch of new Set(it.w)) {
+    if (!CJK.test(ch)) continue;
+    (CHAR_WORDS[ch] = CHAR_WORDS[ch] || []).push(i);
+  }
+});
+function charWordList(ch, n) {
+  const list = (CHAR_WORDS[ch] || []).slice();
+  list.sort((a, b) => WORDS[a].w.length - WORDS[b].w.length || a - b);
+  return list.slice(0, n);
+}
+function openCharModal(ch) {
+  $("cm-char").textContent = ch;
+  const entry = (typeof ZHUYIN_DICT !== "undefined" && ZHUYIN_DICT[ch]) || null;
+  if (entry) {
+    let tone = 0;
+    for (const c of entry.py) if (CHAR_TONE[c]) { tone = CHAR_TONE[c]; break; }
+    $("cm-py").textContent = entry.py;
+    $("cm-zy").textContent = entry.zy + CHAR_MARK[tone];
+  } else {
+    $("cm-py").textContent = "—";
+    $("cm-zy").textContent = "";
+  }
+  const lvl = CHARLVL[ch];
+  $("cm-level").textContent = lvl === undefined
+    ? "Not in the 8000-word list"
+    : LEVELS[lvl] + " · " + LEVEL_ZH[lvl];
+  const list = charWordList(ch, 5);
+  $("cm-words").innerHTML = list.length
+    ? '<div class="cm-words-title">Appears in</div>' + list.map((i) => {
+        const it = WORDS[i];
+        return '<div class="cm-word-item" data-i="' + i + '"><span class="w">' + esc(it.w) + '</span><span class="py">' + esc(primaryPy(it)) + '</span><span class="en">' + esc(trunc(it.en, 42)) + "</span></div>";
+      }).join("")
+    : '<div class="cm-words-title">No list words contain this character</div>';
+  $("cm-words").querySelectorAll(".cm-word-item").forEach((el) => {
+    el.addEventListener("click", () => { closeCharModal(); openWordModal(Number(el.dataset.i)); });
+  });
+  $("char-modal").classList.remove("hidden");
+}
+function closeCharModal() { $("char-modal").classList.add("hidden"); }
+$("cm-close").addEventListener("click", closeCharModal);
+$("char-modal").addEventListener("click", (e) => { if (e.target === $("char-modal")) closeCharModal(); });
+$("cm-speak").addEventListener("click", () => speak($("cm-char").textContent));
+
+/* ================= quiz ================= */
+let dirIdx = 0;
+function dirs() {
+  const r = reading === "zy" ? "Zhuyin" : "Pinyin";
+  return [
+    { id: "w2r", label: "Word → " + r },
+    { id: "w2m", label: "Word → Meaning" },
+    { id: "r2w", label: r + " → Word" },
+  ];
+}
+const quiz = { order: [], idx: 0, score: 0, streak: 0, best: 0, answered: false, total: 0, dir: "w2r", correctVal: "" };
+
+function optKey(i) {
+  const it = WORDS[i];
+  if (quiz.dir === "w2r") return reading === "zy" ? it.zy : primaryPy(it);
+  if (quiz.dir === "w2m") return it.en;
+  return it.w;
+}
+function optDisplay(i) {
+  const it = WORDS[i];
+  if (quiz.dir === "w2m") return trunc(it.en, 56);
+  return optKey(i);
+}
+
+function startQuiz() {
+  const pool = quizPool();
+  $("quiz-empty").classList.toggle("hidden", pool.length > 0);
+  $("quiz-body").classList.toggle("hidden", pool.length === 0);
+  $("summary").classList.add("hidden");
+  if (!pool.length) return;
+  quiz.order = shuffle(pool);
+  quiz.total = quiz.order.length;
+  quiz.idx = 0; quiz.score = 0; quiz.streak = 0; quiz.best = 0;
+  renderQuestion();
+}
+
+function current() { return WORDS[quiz.order[quiz.idx]]; }
+
+function sylCount(i) { return WORDS[i].zy.split(" ").length; }
+
+function pickOptions(correctIdx) {
+  const target = Math.min(4, quiz.order.length);
+  const correctSyl = sylCount(correctIdx);
+  const opts = new Set([optKey(correctIdx)]);
+  const sameLen = [], otherLen = [];
+  quiz.order.forEach((r) => {
+    if (r === correctIdx) return;
+    (sylCount(r) === correctSyl ? sameLen : otherLen).push(r);
+  });
+  shuffle(sameLen); shuffle(otherLen);
+  for (const r of sameLen.concat(otherLen)) {
+    if (opts.size >= target) break;
+    opts.add(optKey(r));
+  }
+  return shuffle([...opts]);
+}
+
+function renderQuestion() {
+  const item = current();
+  quiz.answered = false;
+  $("q-num").textContent = quiz.idx + 1;
+  $("q-total").textContent = quiz.total;
+  $("q-score").textContent = quiz.score;
+  $("q-streak").textContent = quiz.streak;
+  $("feedback").className = "feedback";
+  $("next-btn").className = "next-btn";
+  $("fb-speak").className = "speak-btn";
+
+  const correctIdx = quiz.order[quiz.idx];
+  quiz.correctVal = optKey(correctIdx);
+  const prompt = $("q-prompt");
+  prompt.className = "prompt";
+  $("options").innerHTML = "";
+
+  if (quiz.dir === "w2r") {
+    $("prompt-label").textContent = reading === "zy" ? "Which zhuyin is this word?" : "Which pinyin is this word?";
+    prompt.textContent = item.w;
+  } else if (quiz.dir === "w2m") {
+    $("prompt-label").textContent = "What does this word mean?";
+    prompt.textContent = item.w;
+  } else {
+    $("prompt-label").textContent = reading === "zy" ? "Which word matches this zhuyin?" : "Which word matches this pinyin?";
+    prompt.textContent = reading === "zy" ? item.zy : primaryPy(item);
+    prompt.classList.add(reading === "zy" ? "zybig" : "latin");
+  }
+
+  const keys = ["1", "2", "3", "4"];
+  pickOptions(correctIdx).forEach((val, oi) => {
+    const b = document.createElement("button");
+    const isGlyph = quiz.dir === "r2w";
+    b.className = "opt" + (isGlyph ? " opt-glyph" : "");
+    b.innerHTML = '<span class="key">' + keys[oi] + "</span>" + esc(val.length > 56 ? trunc(val, 56) : val);
+    b.dataset.val = val;
+    b.addEventListener("click", () => answer(b, val === quiz.correctVal, item));
+    $("options").appendChild(b);
+  });
+}
+
+function answer(btn, correct, item) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+  [...$("options").children].forEach((b) => {
+    b.disabled = true;
+    if (b.dataset.val === quiz.correctVal) b.classList.add("correct");
+  });
+  if (!correct) btn.classList.add("wrong");
+  if (correct) { quiz.score++; quiz.streak++; quiz.best = Math.max(quiz.best, quiz.streak); }
+  else quiz.streak = 0;
+
+  const verdict = $("fb-verdict");
+  verdict.textContent = correct ? "✓ Correct!" : "✗ Not quite.";
+  verdict.className = "verdict " + (correct ? "good" : "bad");
+  $("fb-detail").innerHTML =
+    '<span class="ex">' + esc(item.w) + "</span> · <span class='py'>" + esc(item.py) + "</span> · " +
+    esc(item.zy) + "<br>" + esc(item.en) +
+    (item.pos ? " <span class='py'>(" + esc(item.pos) + ")</span>" : "") +
+    " · " + esc(LEVELS[item.lvl]) + " · " + esc(item.cat);
+  $("feedback").className = "feedback show " + (correct ? "good" : "bad");
+  $("next-btn").className = "next-btn " + (correct ? "good" : "bad");
+  $("fb-speak").className = "speak-btn " + (correct ? "good" : "bad");
+  $("q-score").textContent = quiz.score;
+  $("q-streak").textContent = quiz.streak;
+  if (qAuto) speak(item.w);
+  $("next-btn").focus();
+}
+
+function nextQuestion() {
+  quiz.idx++;
+  if (quiz.idx >= quiz.order.length) showSummary();
+  else renderQuestion();
+}
+function showSummary() {
+  $("quiz-area").classList.add("hidden");
+  $("summary").classList.remove("hidden");
+  $("final-score").textContent = quiz.score;
+  $("final-total").textContent = quiz.total;
+  const pct = quiz.score / quiz.total;
+  let line;
+  if (pct === 1) line = "Perfect round — 满分! Best streak was " + quiz.best + ".";
+  else if (pct >= 0.8) line = "Great job! Best streak was " + quiz.best + ". Run it again to polish the rest.";
+  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Browse the vocabulary and retry.";
+  else line = "Keep going! Best streak was " + quiz.best + ". Try the Vocabulary tab first, then quiz again.";
+  $("summary-line").textContent = line;
+}
+
+$("next-btn").addEventListener("click", nextQuestion);
+$("again-btn").addEventListener("click", startQuiz);
+$("fb-speak").addEventListener("click", () => speak(current().w));
+$("dir-toggle").addEventListener("click", () => {
+  dirIdx = (dirIdx + 1) % dirs().length;
+  quiz.dir = dirs()[dirIdx].id;
+  updateDirLabel();
+  startQuiz();
+});
+$("quiz-reset").addEventListener("click", startQuiz);
+
+/* ---------- 🔊 Auto-hear toggles (say the word automatically) ---------- */
+let vocabAuto = false, qAuto = false, ankiAuto = false;
+$("vocab-auto").addEventListener("click", () => { vocabAuto = !vocabAuto; $("vocab-auto").setAttribute("aria-pressed", vocabAuto ? "true" : "false"); });
+$("q-auto").addEventListener("click", () => { qAuto = !qAuto; $("q-auto").setAttribute("aria-pressed", qAuto ? "true" : "false"); });
+$("anki-auto").addEventListener("click", () => { ankiAuto = !ankiAuto; $("anki-auto").setAttribute("aria-pressed", ankiAuto ? "true" : "false"); });
+
+/* reading mode: pinyin <-> zhuyin (vocab display + quiz directions) */
+let reading = "py";
+function setReading(mode) {
+  reading = mode;
+  document.querySelectorAll(".read-py").forEach((b) => b.setAttribute("aria-pressed", mode === "py" ? "true" : "false"));
+  document.querySelectorAll(".read-zy").forEach((b) => b.setAttribute("aria-pressed", mode === "zy" ? "true" : "false"));
+  renderVocab();
+  updateDirLabel();
+  if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+}
+function updateDirLabel() {
+  $("dir-toggle").textContent = "↻ " + dirs()[dirIdx].label;
+}
+document.querySelectorAll(".read-py").forEach((b) => b.addEventListener("click", () => setReading("py")));
+document.querySelectorAll(".read-zy").forEach((b) => b.addEventListener("click", () => setReading("zy")));
+
+/* quiz keyboard */
+document.addEventListener("keydown", (e) => {
+  if ($("view-quiz").classList.contains("hidden")) return;
+  if (! $("zone-pop").classList.contains("hidden")) return;
+  if (! $("summary").classList.contains("hidden")) {
+    if (e.key === "Enter") startQuiz();
+    return;
+  }
+  if (["1", "2", "3", "4"].includes(e.key)) {
+    const btns = $("options").children;
+    const i = Number(e.key) - 1;
+    if (btns[i] && !btns[i].disabled) btns[i].click();
+  } else if (e.key === "Enter" && quiz.answered) {
+    nextQuestion();
+  }
+});
+
+/* ================= anki ================= */
+const anki = { queue: [], current: -1, revealed: false, done: false, reviewed: 0 };
+
+function ankiStats() {
+  const pool = quizPool();
+  const now = Date.now();
+  const due = pool.filter((i) => !srs[i] || !srs[i].due || srs[i].due <= now).length;
+  $("anki-due").textContent = due;
+  $("anki-left").textContent = anki.queue.length;
+  $("anki-reviewed").textContent = anki.reviewed;
+}
+
+function startAnki() {
+  const pool = quizPool();
+  $("anki-empty").classList.toggle("hidden", pool.length > 0);
+  $("anki-play").classList.toggle("hidden", pool.length === 0);
+  $("anki-done").classList.add("hidden");
+  anki.reviewed = 0;
+  if (!pool.length) { ankiStats(); return; }
+  const now = Date.now();
+  const due = shuffle(pool.filter((i) => srs[i] && srs[i].due > 0 && srs[i].due <= now));
+  const fresh = shuffle(pool.filter((i) => !srs[i] || srs[i].due === 0));
+  anki.queue = due.concat(fresh);
+  if (!anki.queue.length) anki.queue = shuffle(pool);
+  anki.done = false;
+  nextAnkiCard();
+}
+
+function nextAnkiCard() {
+  ankiStats();
+  if (!anki.queue.length) {
+    anki.done = true;
+    $("anki-play").classList.add("hidden");
+    const later = Object.values(srs).filter((s) => s.due > Date.now()).length;
+    $("anki-done-line").textContent =
+      "Queue clear! " + later + " card" + (later === 1 ? "" : "s") +
+      " scheduled for later. Your schedule is saved — press Start a new session to practice again, or come back when more are due.";
+    $("anki-done").classList.remove("hidden");
+    return;
+  }
+  anki.current = anki.queue.shift();
+  anki.revealed = false;
+  const item = WORDS[anki.current];
+  $("anki-cat").innerHTML = '<span class="badge lvl">' + esc(LEVELS[item.lvl]) + "</span>";
+  $("anki-word").textContent = item.w;
+  $("anki-front").classList.remove("hidden");
+  $("anki-back").classList.add("hidden");
+  $("anki-btns").classList.add("hidden");
+  const card = $("anki-card");
+  card.style.transition = "";
+  card.style.transform = "";
+  $("swipe-left").style.opacity = 0;
+  $("swipe-right").style.opacity = 0;
+  ankiStats();
+}
+
+function revealAnki() {
+  if (anki.revealed || anki.done || anki.current < 0) return;
+  const item = WORDS[anki.current];
+  anki.revealed = true;
+  $("anki-back-word").textContent = item.w;
+  $("anki-py").textContent = item.py;
+  $("anki-zy").textContent = item.zy;
+  $("anki-mean").textContent = item.en;
+  $("anki-meta").textContent =
+    (item.pos ? item.pos + " · " : "") + LEVELS[item.lvl] + " · " + item.cat;
+  $("anki-front").classList.add("hidden");
+  $("anki-back").classList.remove("hidden");
+  $("anki-btns").classList.remove("hidden");
+  if (ankiAuto) speak(item.w);
+}
+
+function gradeAnki(g) {
+  if (anki.done || anki.current < 0) return;
+  if (!anki.revealed) { revealAnki(); return; }
+  const i = anki.current;
+  const s = srsState(i);
+  s.reps++;
+  anki.reviewed++;
+  if (g === "again") {
+    s.e = Math.max(1.3, s.e - 0.2);
+    s.iv = 0;
+    s.due = Date.now() + 10 * 60 * 1000;
+    anki.queue.push(i);
+  } else if (g === "okay") {
+    s.iv = s.iv === 0 ? 1 : Math.max(1, Math.round(s.iv * s.e));
+    s.due = Date.now() + s.iv * SRS_DAY;
+  } else {
+    s.iv = s.iv === 0 ? 4 : Math.max(2, Math.round(s.iv * s.e * 1.3));
+    s.e = Math.min(3.5, s.e + 0.15);
+    s.due = Date.now() + s.iv * SRS_DAY;
+  }
+  saveSrs();
+  nextAnkiCard();
+}
+
+/* tap / swipe gestures */
+(function () {
+  const card = $("anki-card");
+  let sx = 0, sy = 0, down = false, suppressClick = false;
+  card.addEventListener("pointerdown", (e) => {
+    down = true; sx = e.clientX; sy = e.clientY;
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      card.style.transition = "none";
+      card.style.transform = "translateX(" + dx * 0.5 + "px) rotate(" + dx * 0.02 + "deg)";
+      const t = Math.min(1, Math.abs(dx) / 110);
+      $("swipe-left").style.opacity = dx < 0 ? t : 0;
+      $("swipe-right").style.opacity = dx > 0 ? t : 0;
+    }
+  });
+  function endPointer(e) {
+    if (!down) return;
+    down = false;
+    card.style.transition = "";
+    card.style.transform = "";
+    $("swipe-left").style.opacity = 0;
+    $("swipe-right").style.opacity = 0;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      suppressClick = true;
+      gradeAnki(dx < 0 ? "again" : "easy");
+    } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      revealAnki();
+    }
+  }
+  card.addEventListener("pointerup", endPointer);
+  card.addEventListener("click", () => {
+    if (suppressClick) { suppressClick = false; return; }
+    revealAnki();
+  });
+  card.addEventListener("pointercancel", () => {
+    down = false;
+    card.style.transition = "";
+    card.style.transform = "";
+    $("swipe-left").style.opacity = 0;
+    $("swipe-right").style.opacity = 0;
+  });
+})();
+
+$("anki-again").addEventListener("click", () => gradeAnki("again"));
+$("anki-okay").addEventListener("click", () => gradeAnki("okay"));
+$("anki-easy").addEventListener("click", () => gradeAnki("easy"));
+$("anki-again-btn").addEventListener("click", startAnki);
+$("anki-reset").addEventListener("click", () => {
+  if (!confirm("Clear your review schedule? All cards will be due immediately.")) return;
+  srs = {};
+  saveSrs();
+  startAnki();
+});
+
+/* anki keyboard */
+document.addEventListener("keydown", (e) => {
+  if ($("view-anki").classList.contains("hidden")) return;
+  if (! $("zone-pop").classList.contains("hidden")) return;
+  if (["1", "2", "3"].includes(e.key)) {
+    e.preventDefault();
+    gradeAnki(e.key === "1" ? "again" : e.key === "2" ? "okay" : "easy");
+    return;
+  }
+  if (e.target.closest && e.target.closest("input, textarea, button")) return;
+  if (!anki.revealed) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); revealAnki(); }
+    return;
+  }
+  if (e.key === "ArrowLeft") { e.preventDefault(); gradeAnki("again"); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); gradeAnki("okay"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); gradeAnki("easy"); }
+});
+
+/* ================= word bank ================= */
+function updateBankButtons() {
+  const label = bankChars.size ? String(bankChars.size) : "";
+  document.querySelectorAll("#bank-btn-quiz .bc, #bank-btn-anki .bc").forEach((el) => {
+    el.textContent = bankChars.size ? " · " + bankChars.size + " chars" : "";
+  });
+  document.querySelectorAll("#bank-btn-quiz, #bank-btn-anki").forEach((b) => {
+    b.classList.toggle("on", bankActive());
+  });
+  /* levels zones disabled while bank is active */
+  document.querySelectorAll(".zone-btn").forEach((b) => {
+    if (bankActive()) {
+      b.setAttribute("disabled", "true");
+      b.title = "Word bank is active — clear it to filter by level";
+    } else {
+      b.removeAttribute("disabled");
+      b.title = "Choose which TOCFL levels to include";
+    }
+  });
+  document.querySelectorAll(".zone-btn .zcount").forEach((el) => {
+    el.textContent = bankActive() ? "off" : enabledLevels.size + "/" + LEVELS.length;
+  });
+}
+
+function openBankModal() {
+  const inp = $("wb-input");
+  inp.value = bankChars.size ? [...bankChars].join("") : "";
+  updateWbCount();
+  $("bank-modal").classList.remove("hidden");
+  inp.focus();
+}
+function closeBankModal() { $("bank-modal").classList.add("hidden"); }
+function updateWbCount() {
+  const chars = parseBank($("wb-input").value);
+  $("wb-count").innerHTML = "Bank currently holds <strong>" + chars.size + "</strong> unique character" +
+    (chars.size === 1 ? "" : "s") + ".";
+}
+function parseBank(text) {
+  const set = new Set();
+  for (const ch of text) if (CJK.test(ch)) set.add(ch);
+  return set;
+}
+$("bank-btn-quiz").addEventListener("click", openBankModal);
+$("bank-btn-anki").addEventListener("click", openBankModal);
+$("wb-close").addEventListener("click", closeBankModal);
+$("bank-modal").addEventListener("click", (e) => { if (e.target === $("bank-modal")) closeBankModal(); });
+$("wb-input").addEventListener("input", updateWbCount);
+$("wb-save").addEventListener("click", () => {
+  bankChars = parseBank($("wb-input").value);
+  saveBank();
+  updateBankButtons();
+  closeBankModal();
+  if (! $("view-quiz").classList.contains("hidden")) startQuiz();
+  if (! $("view-anki").classList.contains("hidden")) startAnki();
+});
+$("wb-clear").addEventListener("click", () => {
+  bankChars = new Set();
+  saveBank();
+  $("wb-input").value = "";
+  updateWbCount();
+  updateBankButtons();
+  closeBankModal();
+  if (! $("view-quiz").classList.contains("hidden")) startQuiz();
+  if (! $("view-anki").classList.contains("hidden")) startAnki();
+});
+
+/* ================= level (zone) popup ================= */
+function buildZoneMenu() {
+  const pop = $("zone-pop");
+  pop.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "zone-head";
+  head.innerHTML = "<strong>Choose levels</strong><span class='zname'>" + enabledLevels.size + "/" + LEVELS.length + "</span>";
+  pop.appendChild(head);
+  LEVELS.forEach((name, i) => {
+    const count = WORDS.filter((it) => it.lvl === i).length;
+    const row = document.createElement("div");
+    row.className = "zone-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = enabledLevels.has(i);
+    cb.id = "lvl-cb-" + i;
+    cb.addEventListener("change", () => {
+      if (cb.checked) enabledLevels.add(i); else enabledLevels.delete(i);
+      saveLevels(); updateBankButtons(); buildZoneMenu();
+      if (! $("view-quiz").classList.contains("hidden")) startQuiz();
+      if (! $("view-anki").classList.contains("hidden")) startAnki();
+    });
+    const label = document.createElement("label");
+    label.htmlFor = cb.id;
+    label.innerHTML = '<span class="zb">' + esc(LEVEL_ZH[i]) + '</span><span class="zname">' + esc(name) + " (" + count + ")</span>";
+    row.appendChild(cb);
+    row.appendChild(label);
+    pop.appendChild(row);
+  });
+  const foot = document.createElement("div");
+  foot.className = "zone-foot";
+  const allBtn = document.createElement("button");
+  allBtn.className = "ghost-btn";
+  allBtn.textContent = "Select all";
+  allBtn.addEventListener("click", () => {
+    enabledLevels = new Set(LEVELS.map((_, i) => i));
+    saveLevels(); updateBankButtons(); buildZoneMenu();
+    if (! $("view-quiz").classList.contains("hidden")) startQuiz();
+    if (! $("view-anki").classList.contains("hidden")) startAnki();
+  });
+  const noneBtn = document.createElement("button");
+  noneBtn.className = "ghost-btn";
+  noneBtn.textContent = "Clear";
+  noneBtn.addEventListener("click", () => {
+    enabledLevels.clear();
+    saveLevels(); updateBankButtons(); buildZoneMenu();
+    if (! $("view-quiz").classList.contains("hidden")) startQuiz();
+    if (! $("view-anki").classList.contains("hidden")) startAnki();
+  });
+  foot.appendChild(allBtn);
+  foot.appendChild(noneBtn);
+  pop.appendChild(foot);
+}
+
+let zoneOpenFor = null;
+function openZoneMenu(anchor) {
+  if (bankActive()) return; // zones disabled while bank active
+  const pop = $("zone-pop");
+  buildZoneMenu();
+  pop.classList.remove("hidden");
+  zoneOpenFor = anchor;
+  document.querySelectorAll(".zone-btn").forEach((b) => b.setAttribute("aria-expanded", b === anchor ? "true" : "false"));
+  const r = anchor.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8));
+  let top = r.bottom + 8;
+  if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+function closeZoneMenu() {
+  $("zone-pop").classList.add("hidden");
+  zoneOpenFor = null;
+  document.querySelectorAll(".zone-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+}
+document.querySelectorAll(".zone-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (btn.hasAttribute("disabled")) return;
+    if (zoneOpenFor === btn) closeZoneMenu(); else openZoneMenu(btn);
+  });
+});
+document.addEventListener("click", (e) => {
+  const pop = $("zone-pop");
+  if (pop.classList.contains("hidden")) return;
+  if (pop.contains(e.target) || e.target.closest(".zone-btn")) return;
+  closeZoneMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!$("char-modal").classList.contains("hidden")) closeCharModal();
+    else { closeZoneMenu(); closeWordModal(); closeBankModal(); }
+  }
+});
+window.addEventListener("resize", closeZoneMenu);
+
+/* ================= level analyzer ================= */
+const BANDS = [
+  { name: "Novice", levels: [0, 1] },
+  { name: "Band A", levels: [2, 3] },
+  { name: "Band B", levels: [4, 5] },
+  { name: "Band C", levels: [6] },
+];
+
+function hexA(hex, a) {
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
+
+function analyzeLevel() {
+  const text = $("lvl-input").value;
+  const counts = new Array(7).fill(0);
+  let unlisted = 0, total = 0;
+  const unknown = new Set();
+  for (const ch of text) {
+    if (!CJK.test(ch)) continue;
+    total++;
+    const lvl = CHARLVL[ch];
+    if (lvl === undefined) { unlisted++; unknown.add(ch); }
+    else counts[lvl]++;
+  }
+  $("lvl-result").classList.remove("hidden");
+  if (!total) {
+    $("lvl-bar").innerHTML = "";
+    $("lvl-text").classList.add("hidden");
+    $("lvl-chips").innerHTML = "";
+    $("lvl-summary").innerHTML = "No Chinese characters found in that text. Paste some 中文 and try again.";
+    $("lvl-unknown").classList.add("hidden");
+    $("lvl-stat").textContent = "";
+    return;
+  }
+  $("lvl-stat").textContent = total + " character" + (total === 1 ? "" : "s") + " analyzed";
+
+  /* stacked bar */
+  const bar = $("lvl-bar");
+  bar.innerHTML = "";
+  for (let i = 0; i < 7; i++) {
+    if (!counts[i]) continue;
+    const seg = document.createElement("div");
+    seg.className = "level-seg";
+    seg.style.width = (counts[i] / total * 100) + "%";
+    seg.style.background = LEVEL_COLORS[i];
+    seg.title = LEVELS[i] + " — " + Math.round(counts[i] / total * 100) + "%";
+    bar.appendChild(seg);
+  }
+  if (unlisted) {
+    const seg = document.createElement("div");
+    seg.className = "level-seg";
+    seg.style.width = (unlisted / total * 100) + "%";
+    seg.style.background = UNLISTED_COLOR;
+    seg.title = "Unlisted — " + Math.round(unlisted / total * 100) + "%";
+    bar.appendChild(seg);
+  }
+
+  /* highlighted text: each CJK char tinted with its level color */
+  const hl = $("lvl-text");
+  let hlHtml = "";
+  for (const ch of text) {
+    if (CJK.test(ch)) {
+      const l = CHARLVL[ch];
+      const col = l === undefined ? UNLISTED_COLOR : LEVEL_COLORS[l];
+      const name = l === undefined ? "Unlisted" : LEVELS[l];
+      hlHtml += '<span class="hl" style="background:' + hexA(col, 0.3) + '" title="' + esc(name) + '">' + esc(ch) + "</span>";
+    } else {
+      hlHtml += esc(ch);
+    }
+  }
+  hl.innerHTML = hlHtml;
+  hl.classList.remove("hidden");
+
+  /* chips */
+  const chips = $("lvl-chips");
+  chips.innerHTML = "";
+  const pct = (n) => Math.round(n / total * 100);
+  for (let i = 0; i < 7; i++) {
+    if (!counts[i]) continue;
+    chips.appendChild(makeChip(LEVEL_COLORS[i], LEVELS[i], pct(counts[i]), counts[i]));
+  }
+  if (unlisted) chips.appendChild(makeChip(UNLISTED_COLOR, "Unlisted", pct(unlisted), unlisted));
+
+  /* summary: dominant band */
+  let bestBand = null, bestCount = -1;
+  BANDS.forEach((b) => {
+    const c = b.levels.reduce((s, i) => s + counts[i], 0);
+    if (c > bestCount) { bestCount = c; bestBand = b; }
+  });
+  const listed = total - unlisted;
+  const bandPct = listed ? Math.round(bestCount / listed * 100) : 0;
+  let summary = "Most of this text is <strong>" + bestBand.name + "</strong> (" + bandPct + "% of listed characters).";
+  /* top levels */
+  const order = counts.map((c, i) => [c, i]).sort((a, b) => b[0] - a[0]);
+  const top = order.filter((o) => o[0] > 0).slice(0, 3)
+    .map((o) => LEVELS[o[1]] + " " + pct(o[0]) + "%").join(" · ");
+  if (top) summary += "<br>Breakdown: " + esc(top) + ".";
+  $("lvl-summary").innerHTML = summary;
+
+  /* unknown characters */
+  const unk = $("lvl-unknown");
+  if (unknown.size) {
+    const chars = [...unknown].slice(0, 40).join(" ");
+    unk.innerHTML = "Not in the 華語八千詞表 (" + unknown.size + "): <span class='chars'>" + esc(chars) + "</span>" +
+      (unknown.size > 40 ? " …" : "");
+    unk.classList.remove("hidden");
+  } else {
+    unk.classList.add("hidden");
+  }
+}
+function makeChip(color, label, percent, count) {
+  const chip = document.createElement("span");
+  chip.className = "lvl-chip";
+  chip.innerHTML = '<span class="dot" style="background:' + color + '"></span>' +
+    esc(label) + ' <span class="pct">' + percent + "%</span>";
+  chip.title = count + " characters";
+  return chip;
+}
+
+$("lvl-calc").addEventListener("click", analyzeLevel);
+$("lvl-example").addEventListener("click", () => {
+  $("lvl-input").value = "聽的雜訊有點無聊\n凌晨的寂寞跟我單挑\n忽冷忽熱的節奏讓我心跳\n這麼多條訊息我怎麼捨得刪掉\n\n想把你的故事唱一遍\n一張專輯都被你預言\n不懂得浪漫卻被浪漫眷戀\n\n我們寫的故事太經典\n一張專輯像個紀錄片\n不懂得浪漫卻被浪漫眷戀\n\n為你寫的一頁\n糾結到了深夜\n一直旋繞著天\n我快要精神分裂\n為你寫的一頁\n糾結到了深夜\n一直旋繞著天\n我快要精神分裂\n\n刻意忽略各種美好\n知道那些是個圈套\n忽快忽慢的頻率\n讓我漸漸地動搖\n卻不想再打擾\n\n想把你的故事唱一遍\n一張專輯都被你預言\n不懂得浪漫卻被浪漫眷戀\n\n我們寫的故事太經典\n一張專輯像個紀錄片\n不懂得浪漫卻被浪漫眷戀\n\n為你寫了一頁\n糾結到了深夜\n一直旋繞著天\n我快要精神分裂\n為你寫的一頁\n糾結到了深夜\n一直旋繞著天\n我快要精神分裂";
+  analyzeLevel();
+});
+
+/* ================= mode switching ================= */
+function setMode(mode) {
+  ["vocab", "quiz", "anki", "level"].forEach((m) => {
+    const on = mode === m;
+    $("tab-" + m).setAttribute("aria-selected", on ? "true" : "false");
+    $("view-" + m).classList.toggle("hidden", !on);
+  });
+  if (mode === "quiz") startQuiz();
+  if (mode === "anki") startAnki();
+}
+$("tab-vocab").addEventListener("click", () => setMode("vocab"));
+$("tab-quiz").addEventListener("click", () => setMode("quiz"));
+$("tab-anki").addEventListener("click", () => setMode("anki"));
+$("tab-level").addEventListener("click", () => setMode("level"));
+
+/* ================= init ================= */
+buildSubtabs();
+buildCatOptions();
+renderVocab();
+updateBankButtons();
+</script>
+</body>
+</html>

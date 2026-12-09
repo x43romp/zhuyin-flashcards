@@ -90,7 +90,7 @@
   }
   .tab .sub { font-weight: 400; opacity: .75; font-size: .85em; }
 
-  /* ---------- flip grid ---------- */
+  /* ---------- cards grid ---------- */
   .flipbar {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
     margin-bottom: 14px;
@@ -117,42 +117,24 @@
     grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
     gap: 12px;
   }
-  .slot { perspective: 900px; height: 190px; }
-  .card3d {
-    position: relative; width: 100%; height: 100%;
-    transform-style: preserve-3d;
-    transition: transform .45s cubic-bezier(.35,.1,.25,1);
-  }
-  .slot.flipped .card3d { transform: rotateY(180deg); }
-  .face {
-    position: absolute; inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+  .slot {
+    height: 190px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     border-radius: var(--radius);
     border: 1.5px solid var(--line);
     background: var(--card);
     box-shadow: var(--shadow);
-    display: flex; flex-direction: column;
-    padding: 12px;
+    transition: border-color .15s, transform .12s;
   }
-  .face.front {
-    align-items: center; justify-content: center; gap: 6px;
-  }
-  .face.front .bopo {
+  .slot:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .slot .bopo {
     font-size: 3.4rem; line-height: 1.1; font-weight: 700;
     font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
   }
-  .face.front .cat {
+  .slot .cat {
     font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
     color: var(--muted);
   }
-  .face.back { transform: rotateY(180deg); gap: 4px; }
-  .back .pin { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
-  .back .ex { font-size: 1.05rem; font-weight: 600; }
-  .back .ex .py { color: var(--muted); font-weight: 500; font-size: .9em; }
-  .back .mean { font-size: .85rem; color: var(--muted); }
-  .back .hint { font-size: .8rem; color: var(--ink); background: var(--paper);
-    border-radius: 8px; padding: 5px 8px; margin-top: auto; }
   .learned-flag {
     position: absolute; top: 8px; right: 8px;
     width: 26px; height: 26px; border-radius: 50%;
@@ -161,7 +143,37 @@
     font-size: .85rem; font-weight: 700;
   }
   .slot.is-learned .learned-flag { display: flex; }
-  .slot.is-learned .face { border-color: var(--green); }
+  .slot.is-learned { border-color: var(--green); }
+
+  /* ---------- detail popup ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 80; background: rgba(43,38,32,.45);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgba(43,38,32,.3); max-width: 460px; width: 100%;
+    max-height: 86vh; overflow: auto; padding: 22px 20px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 1.05rem; }
+  .modal-close {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    width: 36px; height: 36px; font-size: 1rem; color: var(--muted); line-height: 1;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  .dm-badge-row { text-align: center; margin-bottom: 6px; }
+  .dm-bopo {
+    font-size: 4rem; font-weight: 700; line-height: 1.1; text-align: center;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .dm-pin { text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+  .dm-ex { text-align: center; font-size: 1.15rem; font-weight: 600; margin-top: 10px; }
+  .dm-ex .py { color: var(--muted); font-weight: 500; font-size: .85em; }
+  .dm-mean { text-align: center; font-size: .95rem; color: var(--muted); margin-top: 4px; }
+  .dm-hint { font-size: .88rem; background: var(--paper); border-radius: 8px; padding: 8px 10px; margin-top: 12px; }
+  .dm-actions { text-align: center; margin-top: 14px; }
 
   .badge {
     display: inline-block; font-size: .7rem; font-weight: 700;
@@ -413,6 +425,20 @@
   }
   .dir-toggle:hover { border-color: var(--accent); }
 
+  /* 🔊 Auto-hear toggle + Firefox TTS kill-switch */
+  .auto-btn {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; font-size: .85rem; min-height: 38px;
+    cursor: pointer;
+  }
+  .auto-btn:hover { border-color: var(--accent); }
+  .auto-btn[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  }
+  /* Firefox-based browsers (incl. forks like Zen): Web Speech TTS is
+     unreliable there, so every 🔊 button is hidden. */
+  .no-tts .speak-btn, .no-tts .auto-btn { display: none !important; }
+
   .qcard {
     background: var(--card);
     border: 1.5px solid var(--line);
@@ -516,16 +542,17 @@
       <span class="zh">注音符號<span class="dot">。</span></span>
       <span class="en">Zhuyin Flashcards</span>
     </div>
-    <span class="tagline">The 37 Bopomofo symbols — flip, learn, quiz.</span>
+    <span class="tagline">The 37 Bopomofo symbols — browse, learn, quiz.</span>
     <nav class="page-nav" aria-label="Pages">
       <a href="index.html" class="current" title="Zhuyin (Bopomofo) flashcards">Zhuyin</a>
       <a href="radicals.html" title="Radicals flashcards">Radicals</a>
+      <a href="tocfl.html" title="TOCFL vocabulary">TOCFL</a>
     </nav>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Game mode">
     <button class="tab" id="tab-flip" role="tab" aria-selected="true">
-      翻卡 <span class="sub">Flip</span>
+      卡片 <span class="sub">Cards</span>
     </button>
     <button class="tab" id="tab-quiz" role="tab" aria-selected="false">
       小測 <span class="sub">Quiz</span>
@@ -544,11 +571,23 @@
       <span class="progress-label">Learned <strong id="learned-count">0</strong> / 37</span>
       <div class="meter" aria-hidden="true"><div id="meter-fill"></div></div>
       <button class="ghost-btn" id="shuffle-btn" title="Shuffle card order">🔀 Shuffle</button>
+      <button class="auto-btn" id="flip-auto" aria-pressed="false" title="Auto-hear: say the example word when you open a card">🔊 Auto</button>
       <button class="ghost-btn zone-btn" id="zones-btn-flip" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
       <button class="ghost-btn" id="reset-learned">Reset progress</button>
     </div>
     <div class="grid" id="grid"></div>
   </section>
+
+  <!-- ============ DETAIL POPUP ============ -->
+  <div class="modal-overlay hidden" id="detail-modal" role="dialog" aria-modal="true" aria-label="Symbol details">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Bopomofo details</h2>
+        <button class="modal-close" id="dm-close" aria-label="Close">✕</button>
+      </div>
+      <div id="dm-body"></div>
+    </div>
+  </div>
 
   <!-- ============ QUIZ MODE ============ -->
   <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
@@ -563,6 +602,7 @@
           ↻ Symbol → Pinyin
         </button>
         <button class="ghost-btn zone-btn" id="zones-btn-quiz" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+        <button class="auto-btn" id="q-auto" aria-pressed="false" title="Auto-hear: say the example word after you answer">🔊 Auto</button>
       </div>
 
       <div id="quiz-area">
@@ -604,6 +644,7 @@
         </div>
         <button class="ghost-btn zone-btn" id="zones-btn-anki" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
         <button class="ghost-btn" id="anki-reset" title="Clear the review schedule (all cards due now)">↺ Reset</button>
+        <button class="auto-btn" id="anki-auto" aria-pressed="false" title="Auto-hear: say the example word when you reveal">🔊 Auto</button>
       </div>
 
       <p id="anki-empty" class="empty-note hidden">No zones all off — open 🗂 Zones and turn on at least one group.</p>
@@ -698,6 +739,8 @@
 <!-- zones picker popup (position:fixed overlay) -->
 <div class="zone-pop hidden" id="zone-pop" role="dialog" aria-label="Choose zones"></div>
 
+<!-- expandable Zhuyin dictionary (edit dict-src/*.tsv + run build_dict.py) -->
+<script src="zhuyin-dict.js"></script>
 <script>
 "use strict";
 
@@ -899,18 +942,33 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("resize", closeZoneMenu);
 
 /* ================= speech ================= */
+/* Firefox-based browsers (Firefox itself and forks like Zen) have unreliable
+   Web Speech TTS — when detected, body gets .no-tts (hiding every 🔊 button
+   via CSS) and speak() becomes a no-op. */
+const TTS_BLOCKED = (function () {
+  const ua = navigator.userAgent || "";
+  if (/Firefox/i.test(ua)) return true;
+  return typeof navigator.buildID !== "undefined"; /* Gecko-only property */
+})();
+if (TTS_BLOCKED && document.body) document.body.classList.add("no-tts");
+
 function speak(text) {
+  if (TTS_BLOCKED) return;
   try {
     if (!("speechSynthesis" in window)) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "zh-TW";
     u.rate = 0.75;
+    const vs = Array.from(speechSynthesis.getVoices());
+    const v = vs.find((x) => /^zh[-_]TW/i.test(x.lang)) || vs.find((x) => /^zh/i.test(x.lang));
+    if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) { /* speech unavailable — ignore */ }
 }
+if ("speechSynthesis" in window) speechSynthesis.getVoices(); /* prime the voice list */
 
-/* ================= flip mode ================= */
+/* ================= cards mode ================= */
 let flipOrder = DECK.map((_, i) => i); // display order; learned state stays tied to original index
 
 function buildGrid() {
@@ -927,38 +985,45 @@ function buildGrid() {
     const slot = document.createElement("button");
     slot.className = "slot" + (learned.has(i) ? " is-learned" : "");
     slot.setAttribute("aria-label",
-      item.bopo + ", " + item.py + ". Press to flip. " + (learned.has(i) ? "Marked learned." : ""));
+      item.bopo + ", " + item.py + ". Press for details. " + (learned.has(i) ? "Marked learned." : ""));
     slot.innerHTML =
-      '<div class="card3d">' +
-        '<div class="face front">' +
-          '<span class="cat">' + CAT_LABEL[item.cat].en + "</span>" +
-          '<span class="bopo">' + item.bopo + "</span>" +
-          '<span class="learned-flag" aria-hidden="true">✓</span>' +
-        "</div>" +
-        '<div class="face back">' +
-          '<span class="badge ' + item.cat + '">' + CAT_LABEL[item.cat].zh + " " + CAT_LABEL[item.cat].en + "</span>" +
-          '<span class="pin">' + item.py + "</span>" +
-          '<span class="ex">' + item.ex + ' <span class="py">' + item.expy + "</span></span>" +
-          '<span class="mean">' + item.mean + "</span>" +
-          '<span class="hint">' + item.hint + "</span>" +
-        "</div>" +
-      "</div>";
-    slot.addEventListener("click", () => flipCard(slot, i));
+      '<span class="cat">' + CAT_LABEL[item.cat].en + "</span>" +
+      '<span class="bopo">' + item.bopo + "</span>" +
+      '<span class="learned-flag" aria-hidden="true">✓</span>';
+    slot.addEventListener("click", () => openDetail(i));
     grid.appendChild(slot);
   });
   updateLearnedUI();
 }
 
-function flipCard(slot, i) {
-  slot.classList.toggle("flipped");
-  if (slot.classList.contains("flipped") && !learned.has(i)) {
+let detailIndex = -1;
+function openDetail(i) {
+  detailIndex = i;
+  const item = DECK[i];
+  $("dm-body").innerHTML =
+    '<div class="dm-badge-row"><span class="badge ' + item.cat + '">' + CAT_LABEL[item.cat].zh + " " + CAT_LABEL[item.cat].en + "</span></div>" +
+    '<div class="dm-bopo">' + item.bopo + "</div>" +
+    '<div class="dm-pin">' + item.py + "</div>" +
+    '<div class="dm-ex">' + item.ex + ' <span class="py">' + item.expy + "</span></div>" +
+    '<div class="dm-mean">' + item.mean + "</div>" +
+    '<div class="dm-hint">' + item.hint + "</div>" +
+    '<div class="dm-actions"><button class="speak-btn" id="dm-speak">🔊 Hear it</button></div>';
+  $("dm-speak").addEventListener("click", () => speak(item.ex));
+  if (!learned.has(i)) {
     learned.add(i);
-    slot.classList.add("is-learned");
-    slot.setAttribute("aria-label", slot.getAttribute("aria-label").replace("Marked learned.", "Marked learned."));
     saveLearned();
-    updateLearnedUI();
   }
+  updateLearnedUI();
+  buildGrid(); /* refresh learned styling behind the popup */
+  $("detail-modal").classList.remove("hidden");
+  if (flipAuto) speak(item.ex);
 }
+function closeDetail() { $("detail-modal").classList.add("hidden"); }
+$("dm-close").addEventListener("click", closeDetail);
+$("detail-modal").addEventListener("click", (e) => { if (e.target === $("detail-modal")) closeDetail(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("detail-modal").classList.contains("hidden")) closeDetail();
+});
 
 function saveLearned() {
   try { localStorage.setItem(LS_KEY, JSON.stringify([...learned])); } catch (e) {}
@@ -1097,6 +1162,7 @@ function answer(btn, chosen, correct, item) {
 
   $("q-score").textContent = quiz.score;
   $("q-streak").textContent = quiz.streak;
+  if (qAuto) speak(item.ex);
   $("next-btn").focus();
 }
 
@@ -1123,7 +1189,7 @@ function showSummary() {
   let line;
   if (pct === 1) line = "Perfect round — 满分! Best streak was " + quiz.best + ".";
   else if (pct >= 0.8) line = "Great job! Best streak was " + quiz.best + ". Run it again to polish the rest.";
-  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Flip through the deck and retry.";
+  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Browse the cards and retry.";
   else line = "Keep going! Best streak was " + quiz.best + ". Try Flip mode first, then quiz again.";
   $("summary-line").textContent = line;
 }
@@ -1134,6 +1200,12 @@ $("fb-speak").addEventListener("click", () => {
   const item = current();
   speak(item.ex);
 });
+
+/* ---------- 🔊 Auto-hear toggles (say the word automatically) ---------- */
+let flipAuto = false, qAuto = false, ankiAuto = false;
+$("flip-auto").addEventListener("click", () => { flipAuto = !flipAuto; $("flip-auto").setAttribute("aria-pressed", flipAuto ? "true" : "false"); });
+$("q-auto").addEventListener("click", () => { qAuto = !qAuto; $("q-auto").setAttribute("aria-pressed", qAuto ? "true" : "false"); });
+$("anki-auto").addEventListener("click", () => { ankiAuto = !ankiAuto; $("anki-auto").setAttribute("aria-pressed", ankiAuto ? "true" : "false"); });
 $("dir-toggle").addEventListener("click", () => {
   quiz.dir = quiz.dir === "sym2py" ? "py2sym" : "sym2py";
   $("dir-toggle").textContent = quiz.dir === "sym2py" ? "↻ Symbol → Pinyin" : "↻ Pinyin → Symbol";
@@ -1224,6 +1296,7 @@ function revealAnki() {
   $("anki-front").classList.add("hidden");
   $("anki-back").classList.remove("hidden");
   $("anki-btns").classList.remove("hidden");
+  if (ankiAuto) speak(item.ex);
 }
 
 function gradeAnki(g) {
@@ -1375,16 +1448,11 @@ for (const k in KBD_MAP) {
 }
 const kbd = { queue: [], idx: 0, score: 0, streak: 0, best: 0, errors: 0, steps: [], step: 0, locked: false, mode: "deck" };
 
-/* practice-mode character data — test set (吳卓源 / 精神分裂). Each: pinyin + zhuyin symbols. */
-const PRACTICE_DATA = {
-  "吳": { py: "wú",   zy: "ㄨ" },
-  "卓": { py: "zhuó", zy: "ㄓㄨㄛ" },
-  "源": { py: "yuán", zy: "ㄩㄢ" },
-  "神": { py: "shén", zy: "ㄕㄣ" },
-  "精": { py: "jīng", zy: "ㄐㄧㄥ" },
-  "分": { py: "fēn",  zy: "ㄈㄣ" },
-  "裂": { py: "liè",  zy: "ㄌㄧㄝ" },
-};
+/* Character data lives in the external, expandable dictionary zhuyin-dict.js
+   (loaded above; generated by build_dict.py from dict-src/*.tsv).
+   Each entry: char -> { py: pinyin w/ tone marks, zy: bopomofo symbols }.
+   If the dictionary file is missing, practice mode degrades gracefully. */
+const PRACTICE_DATA = (typeof ZHUYIN_DICT !== "undefined") ? ZHUYIN_DICT : {};
 function kbdChallenge() { return $("kbd-challenge-btn").getAttribute("aria-pressed") === "true"; }
 $("kbd-challenge-btn").addEventListener("click", () => {
   const on = !kbdChallenge();
@@ -1602,7 +1670,7 @@ function startPractice() {
   const queue = renderPracticeSentence(text);
   if (!queue.length) {
     $("practice-sentence").classList.add("hidden");
-    note.textContent = "No supported characters in that sentence yet — this build only knows a small test set. Try: 吳卓源精神分裂";
+    note.textContent = "None of those characters are in the zhuyin dictionary yet. Try: 吳卓源精神分裂";
     note.classList.remove("hidden");
     return;
   }

@@ -84,7 +84,7 @@
   .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .tab .sub { font-weight: 400; opacity: .75; font-size: .85em; }
 
-  /* ---------- flip grid ---------- */
+  /* ---------- cards grid ---------- */
   .flipbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
   .progress-label { font-size: .95rem; color: var(--muted); }
   .progress-label strong { color: var(--ink); font-size: 1.05rem; }
@@ -97,39 +97,21 @@
   .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
-  .slot { perspective: 900px; height: 232px; }
-  .card3d {
-    position: relative; width: 100%; height: 100%;
-    transform-style: preserve-3d;
-    transition: transform .45s cubic-bezier(.35,.1,.25,1);
-  }
-  .slot.flipped .card3d { transform: rotateY(180deg); }
-  .face {
-    position: absolute; inset: 0;
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  .slot {
+    height: 232px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
     border-radius: var(--radius);
     border: 1.5px solid var(--line);
     background: var(--card);
     box-shadow: var(--shadow);
-    display: flex; flex-direction: column;
-    padding: 12px;
+    transition: border-color .15s, transform .12s;
   }
-  .face.front { align-items: center; justify-content: center; gap: 8px; }
-  .face.front .rglyph {
+  .slot:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .slot .rglyph {
     font-size: 3.4rem; line-height: 1.1; font-weight: 700;
     font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
   }
-  .face.front .radnum { font-size: .74rem; letter-spacing: .06em; color: var(--muted); }
-  .face.back { transform: rotateY(180deg); gap: 3px; }
-  .back .pin { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
-  .back .nm { font-size: .9rem; font-weight: 700; color: var(--ink); }
-  .back .mean { font-size: .8rem; color: var(--muted); }
-  .back .exs { font-size: .82rem; color: var(--ink); line-height: 1.35; margin-top: 2px; }
-  .back .exs .py { color: var(--muted); font-size: .85em; }
-  .back .hint {
-    font-size: .74rem; color: var(--ink); background: var(--paper);
-    border-radius: 8px; padding: 5px 8px; margin-top: auto; line-height: 1.3;
-  }
+  .slot .radnum { font-size: .74rem; letter-spacing: .06em; color: var(--muted); }
   .learned-flag {
     position: absolute; top: 8px; right: 8px;
     width: 26px; height: 26px; border-radius: 50%;
@@ -138,7 +120,42 @@
     font-size: .85rem; font-weight: 700;
   }
   .slot.is-learned .learned-flag { display: flex; }
-  .slot.is-learned .face { border-color: var(--green); }
+  .slot.is-learned { border-color: var(--green); }
+
+  /* ---------- detail popup ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 80; background: rgba(43,38,32,.45);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgba(43,38,32,.3); max-width: 460px; width: 100%;
+    max-height: 86vh; overflow: auto; padding: 22px 20px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 1.05rem; }
+  .modal-close {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    width: 36px; height: 36px; font-size: 1rem; color: var(--muted); line-height: 1;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  .dm-badge-row { text-align: center; margin-bottom: 6px; }
+  .dm-rglyph {
+    font-size: 4rem; font-weight: 700; line-height: 1.1; text-align: center;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .dm-radnum { text-align: center; font-size: .78rem; letter-spacing: .06em; color: var(--muted); }
+  .dm-pin { text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-top: 6px; }
+  .dm-nm { text-align: center; font-size: 1rem; font-weight: 700; margin-top: 2px; }
+  .dm-mean { text-align: center; font-size: .92rem; color: var(--muted); margin-top: 2px; }
+  .dm-exs { font-size: .9rem; color: var(--ink); line-height: 1.45; margin-top: 10px; text-align: center; }
+  .dm-exs .py { color: var(--muted); font-size: .85em; }
+  .dm-hint {
+    font-size: .82rem; color: var(--ink); background: var(--paper);
+    border-radius: 8px; padding: 8px 10px; margin-top: 10px; line-height: 1.35;
+  }
+  .dm-actions { text-align: center; margin-top: 14px; }
 
   .badge {
     display: inline-block; font-size: .7rem; font-weight: 700;
@@ -259,6 +276,10 @@
   }
   .dir-toggle:hover { border-color: var(--accent); }
 
+  /* Firefox-based browsers (incl. forks like Zen): Web Speech TTS is
+     unreliable there, so every 🔊 button is hidden. */
+  .no-tts .speak-btn { display: none !important; }
+
   .qcard {
     background: var(--card);
     border: 1.5px solid var(--line);
@@ -362,16 +383,17 @@
       <span class="zh">部首<span class="dot">。</span></span>
       <span class="en">Radicals Flashcards</span>
     </div>
-    <span class="tagline">99 core Kangxi radicals — flip, learn, quiz.</span>
+    <span class="tagline">99 core Kangxi radicals — browse, learn, quiz.</span>
     <nav class="page-nav" aria-label="Pages">
       <a href="index.html" title="Zhuyin (Bopomofo) flashcards">Zhuyin</a>
       <a href="radicals.html" class="current" title="Radicals flashcards">Radicals</a>
+      <a href="tocfl.html" title="TOCFL vocabulary">TOCFL</a>
     </nav>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Game mode">
     <button class="tab" id="tab-flip" role="tab" aria-selected="true">
-      翻卡 <span class="sub">Flip</span>
+      卡片 <span class="sub">Cards</span>
     </button>
     <button class="tab" id="tab-quiz" role="tab" aria-selected="false">
       小測 <span class="sub">Quiz</span>
@@ -393,6 +415,17 @@
     <div class="grid" id="grid"></div>
   </section>
 
+  <!-- ============ DETAIL POPUP ============ -->
+  <div class="modal-overlay hidden" id="detail-modal" role="dialog" aria-modal="true" aria-label="Radical details">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Radical details</h2>
+        <button class="modal-close" id="dm-close" aria-label="Close">✕</button>
+      </div>
+      <div id="dm-body"></div>
+    </div>
+  </div>
+
   <!-- ============ QUIZ MODE ============ -->
   <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
     <div class="quiz">
@@ -405,6 +438,7 @@
         <button class="dir-toggle" id="dir-toggle" title="Switch question direction">
           ↻ Glyph → Meaning
         </button>
+        <button class="ghost-btn" id="quiz-reset" title="Restart the quiz">↺ Reset</button>
         <button class="ghost-btn fam-btn" id="fams-btn-quiz" aria-haspopup="true" aria-expanded="false">🗂 Families <span class="fcount"></span></button>
       </div>
 
@@ -628,26 +662,44 @@ document.addEventListener("click", (e) => {
   closeFamMenu();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeFamMenu();
+  if (e.key === "Escape") {
+    if (!$("detail-modal").classList.contains("hidden")) closeDetail();
+    else closeFamMenu();
+  }
 });
 window.addEventListener("resize", closeFamMenu);
 
 /* ================= speech ================= */
+/* Firefox-based browsers (Firefox itself and forks like Zen) have unreliable
+   Web Speech TTS — when detected, body gets .no-tts (hiding every 🔊 button
+   via CSS) and speak() becomes a no-op. */
+const TTS_BLOCKED = (function () {
+  const ua = navigator.userAgent || "";
+  if (/Firefox/i.test(ua)) return true;
+  return typeof navigator.buildID !== "undefined"; /* Gecko-only property */
+})();
+if (TTS_BLOCKED && document.body) document.body.classList.add("no-tts");
+
 function speak(text) {
+  if (TTS_BLOCKED) return;
   try {
     if (!("speechSynthesis" in window)) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "zh-TW";
     u.rate = 0.75;
+    const vs = Array.from(speechSynthesis.getVoices());
+    const v = vs.find((x) => /^zh[-_]TW/i.test(x.lang)) || vs.find((x) => /^zh/i.test(x.lang));
+    if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) { /* speech unavailable — ignore */ }
 }
+if ("speechSynthesis" in window) speechSynthesis.getVoices(); /* prime the voice list */
 function speakRadical(item) {
   speak(item.ex.map((e) => e.c).join(" "));
 }
 
-/* ================= flip mode ================= */
+/* ================= cards mode ================= */
 let flipOrder = RAD_DECK.map((_, i) => i);
 
 function buildGrid() {
@@ -664,42 +716,48 @@ function buildGrid() {
     const slot = document.createElement("button");
     slot.className = "slot" + (learned.has(i) ? " is-learned" : "");
     slot.setAttribute("aria-label",
-      "Radical " + item.n + ", " + item.g + ", " + item.nm + ". Press to flip. " + (learned.has(i) ? "Marked learned." : ""));
-    const exHtml = item.ex.map((e) => e.c + ' <span class="py">' + e.py + "</span>").join(" · ");
-    const hintParts = [];
-    if (item.var) hintParts.push(item.var);
-    if (item.tip) hintParts.push(item.tip);
+      "Radical " + item.n + ", " + item.g + ", " + item.nm + ". Press for details. " + (learned.has(i) ? "Marked learned." : ""));
     slot.innerHTML =
-      '<div class="card3d">' +
-        '<div class="face front">' +
-          '<span class="badge f-' + item.fam + '">' + FAM_BY_ID[item.fam].label + "</span>" +
-          '<span class="rglyph">' + item.g + "</span>" +
-          '<span class="radnum">#' + item.n + " · " + item.st + " strokes</span>" +
-          '<span class="learned-flag" aria-hidden="true">✓</span>' +
-        "</div>" +
-        '<div class="face back">' +
-          '<span class="pin">' + (item.py || item.nm) + "</span>" +
-          '<span class="nm">' + item.nm + "</span>" +
-          '<span class="mean">' + item.mean + " · #" + item.n + "</span>" +
-          '<span class="exs">' + exHtml + "</span>" +
-          '<span class="hint">' + hintParts.join(" — ") + "</span>" +
-        "</div>" +
-      "</div>";
-    slot.addEventListener("click", () => flipCard(slot, i));
+      '<span class="badge f-' + item.fam + '">' + FAM_BY_ID[item.fam].label + "</span>" +
+      '<span class="rglyph">' + item.g + "</span>" +
+      '<span class="radnum">#' + item.n + " · " + item.st + " strokes</span>" +
+      '<span class="learned-flag" aria-hidden="true">✓</span>';
+    slot.addEventListener("click", () => openDetail(i));
     grid.appendChild(slot);
   });
   updateLearnedUI();
 }
 
-function flipCard(slot, i) {
-  slot.classList.toggle("flipped");
-  if (slot.classList.contains("flipped") && !learned.has(i)) {
+let detailIndex = -1;
+function openDetail(i) {
+  detailIndex = i;
+  const item = RAD_DECK[i];
+  const exHtml = item.ex.map((e) => e.c + ' <span class="py">' + e.py + "</span>").join(" · ");
+  const hintParts = [];
+  if (item.var) hintParts.push(item.var);
+  if (item.tip) hintParts.push(item.tip);
+  $("dm-body").innerHTML =
+    '<div class="dm-badge-row"><span class="badge f-' + item.fam + '">' + FAM_BY_ID[item.fam].label + "</span></div>" +
+    '<div class="dm-rglyph">' + item.g + "</div>" +
+    '<div class="dm-radnum">#' + item.n + " · " + item.st + " strokes</div>" +
+    '<div class="dm-pin">' + (item.py || item.nm) + "</div>" +
+    '<div class="dm-nm">' + item.nm + "</div>" +
+    '<div class="dm-mean">' + item.mean + "</div>" +
+    (exHtml ? '<div class="dm-exs">Examples: ' + exHtml + "</div>" : "") +
+    (hintParts.length ? '<div class="dm-hint">' + hintParts.join(" — ") + "</div>" : "") +
+    '<div class="dm-actions"><button class="speak-btn" id="dm-speak">🔊 Hear it</button></div>';
+  $("dm-speak").addEventListener("click", () => speakRadical(item));
+  if (!learned.has(i)) {
     learned.add(i);
-    slot.classList.add("is-learned");
     saveLearned();
-    updateLearnedUI();
   }
+  updateLearnedUI();
+  buildGrid(); /* refresh learned styling behind the popup */
+  $("detail-modal").classList.remove("hidden");
 }
+function closeDetail() { $("detail-modal").classList.add("hidden"); }
+$("dm-close").addEventListener("click", closeDetail);
+$("detail-modal").addEventListener("click", (e) => { if (e.target === $("detail-modal")) closeDetail(); });
 
 function saveLearned() {
   try { localStorage.setItem(LS_KEY, JSON.stringify([...learned])); } catch (e) {}
@@ -885,13 +943,14 @@ function showSummary() {
   let line;
   if (pct === 1) line = "Perfect round — 满分! Best streak was " + quiz.best + ".";
   else if (pct >= 0.8) line = "Great job! Best streak was " + quiz.best + ". Run it again to polish the rest.";
-  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Flip through the deck and retry.";
+  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Browse the cards and retry.";
   else line = "Keep going! Best streak was " + quiz.best + ". Try Flip mode first, then quiz again.";
   $("summary-line").textContent = line;
 }
 
 $("next-btn").addEventListener("click", nextQuestion);
 $("again-btn").addEventListener("click", startQuiz);
+$("quiz-reset").addEventListener("click", startQuiz);
 $("fb-speak").addEventListener("click", () => { speakRadical(current()); });
 $("dir-toggle").addEventListener("click", () => {
   dirIdx = (dirIdx + 1) % DIRS.length;
