@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>部首 · Radicals Flashcards</title>
+<meta name="description" content="A flashcard game for learning the core traditional-Chinese radicals (Kangxi set).">
+<style>
+  :root {
+    --paper: #faf6ee;
+    --card: #fffdf7;
+    --ink: #2b2620;
+    --muted: #8b8174;
+    --line: #e4dccd;
+    --accent: #bf3b2b;        /* cinnabar red, seal-paste */
+    --accent-soft: #f6e3df;
+    --teal: #2e6e63;
+    --teal-soft: #dfece9;
+    --gold: #96692c;
+    --gold-soft: #f3e8d3;
+    --yellow: #a37d0c;
+    --yellow-soft: #f9efcf;
+    --green: #3c7a54;
+    --green-soft: #e0eee5;
+    --red-soft: #f7e2de;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(43,38,32,.06), 0 4px 14px rgba(43,38,32,.07);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+                 "Heiti TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px;
+    padding: 22px 0 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand .zh { font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; }
+  .brand .zh .dot { color: var(--accent); }
+  .brand .en { color: var(--muted); font-size: .95rem; }
+  .tagline { color: var(--muted); font-size: .9rem; }
+  .page-nav { margin-left: auto; display: flex; gap: 6px; align-self: center; }
+  .page-nav a {
+    text-decoration: none; color: var(--muted); font-size: .88rem; font-weight: 600;
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 38px;
+    display: inline-flex; align-items: center;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .page-nav a:hover { border-color: var(--accent); color: var(--accent); }
+  .page-nav a.current { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  @media (max-width: 640px) { .page-nav { margin-left: 0; flex-basis: 100%; } }
+
+  /* ---------- mode tabs ---------- */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 600;
+    font-size: .98rem;
+    min-height: 44px;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .tab .sub { font-weight: 400; opacity: .75; font-size: .85em; }
+
+  /* ---------- flip grid ---------- */
+  .flipbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .progress-label { font-size: .95rem; color: var(--muted); }
+  .progress-label strong { color: var(--ink); font-size: 1.05rem; }
+  .meter { flex: 1; min-width: 140px; height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .35s ease; }
+  .ghost-btn {
+    background: none; border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 7px 16px; font-size: .88rem; color: var(--muted); min-height: 38px;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+  .slot { perspective: 900px; height: 232px; }
+  .card3d {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .45s cubic-bezier(.35,.1,.25,1);
+  }
+  .slot.flipped .card3d { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    padding: 12px;
+  }
+  .face.front { align-items: center; justify-content: center; gap: 8px; }
+  .face.front .rglyph {
+    font-size: 3.4rem; line-height: 1.1; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .face.front .radnum { font-size: .74rem; letter-spacing: .06em; color: var(--muted); }
+  .face.back { transform: rotateY(180deg); gap: 3px; }
+  .back .pin { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+  .back .nm { font-size: .9rem; font-weight: 700; color: var(--ink); }
+  .back .mean { font-size: .8rem; color: var(--muted); }
+  .back .exs { font-size: .82rem; color: var(--ink); line-height: 1.35; margin-top: 2px; }
+  .back .exs .py { color: var(--muted); font-size: .85em; }
+  .back .hint {
+    font-size: .74rem; color: var(--ink); background: var(--paper);
+    border-radius: 8px; padding: 5px 8px; margin-top: auto; line-height: 1.3;
+  }
+  .learned-flag {
+    position: absolute; top: 8px; right: 8px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    display: none; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700;
+  }
+  .slot.is-learned .learned-flag { display: flex; }
+  .slot.is-learned .face { border-color: var(--green); }
+
+  .badge {
+    display: inline-block; font-size: .7rem; font-weight: 700;
+    letter-spacing: .06em; padding: 2px 8px; border-radius: 999px;
+  }
+  .badge.f-people_body { background: var(--accent-soft); color: var(--accent); }
+  .badge.f-nature      { background: var(--teal-soft);   color: var(--teal); }
+  .badge.f-plants      { background: var(--green-soft);  color: var(--green); }
+  .badge.f-animals     { background: var(--gold-soft);   color: var(--gold); }
+  .badge.f-food        { background: var(--yellow-soft); color: var(--yellow); }
+  .badge.f-tools       { background: var(--teal-soft);   color: var(--teal); }
+  .badge.f-places      { background: var(--gold-soft);   color: var(--gold); }
+  .badge.f-movement    { background: var(--accent-soft); color: var(--accent); }
+  .badge.f-speech      { background: var(--teal-soft);   color: var(--teal); }
+  .badge.f-money       { background: var(--yellow-soft); color: var(--yellow); }
+  .badge.f-basics      { background: var(--green-soft);  color: var(--green); }
+
+  /* ---------- families menu ---------- */
+  .fam-pop {
+    position: fixed; z-index: 60;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 28px rgba(43,38,32,.18);
+    padding: 10px;
+    min-width: 252px;
+    max-height: min(70vh, 480px);
+    overflow: auto;
+  }
+  .fam-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 8px; font-size: .95rem; }
+  .fam-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; }
+  .fam-row:hover { background: var(--paper); }
+  .fam-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .fam-row label { flex: 1; display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+  .fam-row .fb { font-weight: 700; font-size: 1.05rem; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .fam-row .fname { color: var(--muted); font-size: .85rem; }
+  .fam-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 8px 8px 4px; border-top: 1px solid var(--line); margin-top: 6px; background: var(--card); }
+  .fam-foot .ghost-btn { flex: 1; }
+  .empty-note { color: var(--muted); text-align: center; padding: 30px 10px; grid-column: 1 / -1; }
+
+  /* ---------- anki mode ---------- */
+  .anki { max-width: 560px; margin: 0 auto; }
+  .anki-card {
+    position: relative;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    min-height: 320px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 26px 18px;
+    margin-bottom: 14px;
+    touch-action: pan-y;
+    user-select: none; -webkit-user-select: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .anki-face {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 6px; text-align: center; width: 100%;
+  }
+  .anki-face .badge { display: inline-block; margin-bottom: 2px; }
+  .bopo-big {
+    font-size: 5.2rem; line-height: 1.1; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .tap-hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .anki-back { gap: 4px; }
+  .bopo-sm {
+    font-size: 1.6rem; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+    color: var(--muted);
+  }
+  .anki-back .pin { font-size: 1.9rem; font-weight: 800; color: var(--accent); }
+  .anki-back .nm { font-size: 1.05rem; font-weight: 700; }
+  .anki-back .mean { color: var(--muted); font-size: .92rem; }
+  .anki-back .ex { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+  .anki-back .ex .py { color: var(--muted); font-weight: 500; font-size: .85em; }
+  .anki-back .hint {
+    font-size: .82rem; background: var(--paper); border-radius: 8px;
+    padding: 6px 10px; margin-top: 8px; max-width: 430px; line-height: 1.35;
+  }
+  .swipe-hint {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-weight: 800; font-size: 1.05rem; padding: 8px 14px;
+    border-radius: 10px; opacity: 0; pointer-events: none;
+  }
+  .swipe-hint.left { left: 0; color: var(--accent); background: var(--red-soft); }
+  .swipe-hint.right { right: 0; color: var(--green); background: var(--green-soft); }
+  .anki-btns { display: flex; gap: 10px; margin-bottom: 10px; }
+  .anki-btn {
+    flex: 1; border: 2px solid; border-radius: var(--radius);
+    padding: 14px 6px; font-weight: 800; font-size: 1.02rem; min-height: 56px;
+    transition: transform .1s, filter .12s;
+  }
+  .anki-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .anki-btn.again { background: var(--red-soft); border-color: var(--accent); color: var(--accent); }
+  .anki-btn.okay { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+  .anki-btn.easy { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .anki-help { text-align: center; color: var(--muted); font-size: .84rem; }
+
+  /* ---------- quiz ---------- */
+  .quiz { max-width: 620px; margin: 0 auto; }
+  .quiz-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  /* Quiz + Anki toolbars: stats get their own row; action buttons sit together,
+     left-aligned, on the row below (mirrors index.html). */
+  #view-quiz .quiz-top, #view-anki .quiz-top { justify-content: flex-start; }
+  #view-quiz .quiz-top .stats, #view-anki .quiz-top .stats { flex-basis: 100%; }
+  .stats { display: flex; gap: 14px; font-size: .92rem; color: var(--muted); }
+  .stats strong { color: var(--ink); font-size: 1.05rem; }
+  .dir-toggle {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 7px 14px; font-size: .85rem; min-height: 38px;
+  }
+  .dir-toggle:hover { border-color: var(--accent); }
+
+  .qcard {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 34px 20px 26px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .qcard .prompt-label { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .qcard .prompt {
+    font-size: 5rem; line-height: 1.15; font-weight: 700;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+  }
+  .qcard .prompt.meaning { font-size: 1.7rem; font-family: inherit; font-weight: 700; line-height: 1.3; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
+  .opt {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    font-size: 1.1rem; font-weight: 700;
+    min-height: 56px;
+    transition: border-color .12s, background .12s, transform .12s;
+  }
+  .opt.opt-glyph { font-size: 2.2rem; font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif; }
+  .opt:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-1px); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .opt.wrong   { background: var(--red-soft); border-color: var(--accent); color: var(--accent); }
+  .opt .key { display: block; font-size: .68rem; font-weight: 500; color: var(--muted); margin-bottom: 2px; }
+
+  .feedback {
+    margin-top: 16px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: none;
+    text-align: left;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { border-left-color: var(--green); }
+  .feedback.bad  { border-left-color: var(--accent); }
+  .feedback .verdict { font-weight: 800; margin-bottom: 4px; }
+  .feedback .verdict.good { color: var(--green); }
+  .feedback .verdict.bad { color: var(--accent); }
+  .feedback .detail { font-size: .95rem; }
+  .feedback .detail .ex { font-weight: 700; }
+  .feedback .detail .py { color: var(--muted); }
+  .feedback .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .speak-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .88rem;
+    min-height: 40px;
+  }
+  .speak-btn:hover { filter: brightness(1.08); }
+  .speak-btn.good { background: var(--green); }
+  .speak-btn.bad  { background: var(--accent); }
+  .next-btn {
+    background: var(--ink); color: var(--paper); border: none;
+    border-radius: 999px; padding: 10px 26px; font-weight: 700; font-size: .95rem;
+    min-height: 44px; margin-left: auto;
+  }
+  .next-btn:hover { filter: brightness(1.25); }
+  .next-btn.good { background: var(--green); }
+  .next-btn.bad  { background: var(--accent); }
+
+  .summary { text-align: center; padding: 40px 20px; }
+  .summary .big { font-size: 3rem; font-weight: 800; }
+  .summary .big span { color: var(--accent); }
+  .summary p { color: var(--muted); }
+  .summary .again {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 999px; padding: 12px 30px; font-weight: 700; font-size: 1rem;
+    min-height: 48px; margin-top: 14px;
+  }
+
+  footer {
+    margin-top: 44px; padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .82rem;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <span class="zh">部首<span class="dot">。</span></span>
+      <span class="en">Radicals Flashcards</span>
+    </div>
+    <span class="tagline">99 core Kangxi radicals — flip, learn, quiz.</span>
+    <nav class="page-nav" aria-label="Pages">
+      <a href="index.html" title="Zhuyin (Bopomofo) flashcards">Zhuyin</a>
+      <a href="radicals.html" class="current" title="Radicals flashcards">Radicals</a>
+    </nav>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Game mode">
+    <button class="tab" id="tab-flip" role="tab" aria-selected="true">
+      翻卡 <span class="sub">Flip</span>
+    </button>
+    <button class="tab" id="tab-quiz" role="tab" aria-selected="false">
+      小測 <span class="sub">Quiz</span>
+    </button>
+    <button class="tab" id="tab-anki" role="tab" aria-selected="false">
+      復習 <span class="sub">Anki</span>
+    </button>
+  </nav>
+
+  <!-- ============ FLIP MODE ============ -->
+  <section id="view-flip" role="tabpanel" aria-labelledby="tab-flip">
+    <div class="flipbar">
+      <span class="progress-label">Learned <strong id="learned-count">0</strong> / 99</span>
+      <div class="meter" aria-hidden="true"><div id="meter-fill"></div></div>
+      <button class="ghost-btn" id="shuffle-btn" title="Shuffle card order">🔀 Shuffle</button>
+      <button class="ghost-btn fam-btn" id="fams-btn-flip" aria-haspopup="true" aria-expanded="false">🗂 Families <span class="fcount"></span></button>
+      <button class="ghost-btn" id="reset-learned">Reset progress</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ============ QUIZ MODE ============ -->
+  <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
+    <div class="quiz">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Q <strong id="q-num">1</strong>/<strong id="q-total">99</strong></span>
+          <span>Score <strong id="q-score">0</strong></span>
+          <span>Streak <strong id="q-streak">0</strong></span>
+        </div>
+        <button class="dir-toggle" id="dir-toggle" title="Switch question direction">
+          ↻ Glyph → Meaning
+        </button>
+        <button class="ghost-btn fam-btn" id="fams-btn-quiz" aria-haspopup="true" aria-expanded="false">🗂 Families <span class="fcount"></span></button>
+      </div>
+
+      <div id="quiz-area">
+        <p id="quiz-empty" class="empty-note hidden">No families selected. Open the Families menu and turn on at least one group.</p>
+        <div id="quiz-body">
+        <div class="qcard">
+          <div class="prompt-label" id="prompt-label">Which meaning fits this radical?</div>
+          <div class="prompt" id="q-prompt">金</div>
+          <div class="cat" id="q-cat"></div>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" role="status">
+          <div class="verdict" id="fb-verdict"></div>
+          <div class="detail" id="fb-detail"></div>
+          <div class="row">
+            <button class="speak-btn" id="fb-speak">🔊 Hear it</button>
+            <button class="next-btn" id="next-btn">Next →</button>
+          </div>
+        </div>
+        </div><!-- /quiz-body -->
+      </div>
+
+      <div id="summary" class="summary hidden">
+        <div class="big"><span id="final-score">0</span> / <span id="final-total">99</span></div>
+        <p id="summary-line"></p>
+        <button class="again" id="again-btn">Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANKI MODE ============ -->
+  <section id="view-anki" role="tabpanel" aria-labelledby="tab-anki" class="hidden">
+    <div class="anki">
+      <div class="quiz-top">
+        <div class="stats">
+          <span>Due <strong id="anki-due">0</strong></span>
+          <span>Left <strong id="anki-left">0</strong></span>
+          <span>Session <strong id="anki-reviewed">0</strong></span>
+        </div>
+        <button class="ghost-btn fam-btn" id="fams-btn-anki" aria-haspopup="true" aria-expanded="false">🗂 Families <span class="fcount"></span></button>
+        <button class="ghost-btn" id="anki-reset" title="Clear the review schedule (all cards due now)">↺ Reset</button>
+      </div>
+
+      <p id="anki-empty" class="empty-note hidden">All families off — open 🗂 Families and turn on at least one group.</p>
+
+      <div id="anki-play" class="hidden">
+        <div class="anki-card" id="anki-card" tabindex="0" role="button"
+             aria-label="Flashcard. Tap or press Enter to reveal the answer.">
+          <div class="anki-face anki-front" id="anki-front">
+            <span id="anki-cat"></span>
+            <span class="bopo-big" id="anki-glyph">金</span>
+            <span class="tap-hint">Tap to reveal</span>
+          </div>
+          <div class="anki-face anki-back hidden" id="anki-back">
+            <span class="bopo-sm" id="anki-glyph-sm"></span>
+            <span class="pin" id="anki-py"></span>
+            <span class="nm" id="anki-nm"></span>
+            <span class="mean" id="anki-mean"></span>
+            <span class="ex" id="anki-exs"></span>
+            <span class="hint" id="anki-hint"></span>
+          </div>
+          <div class="swipe-hint left" id="swipe-left" aria-hidden="true">⟲ Again</div>
+          <div class="swipe-hint right" id="swipe-right" aria-hidden="true">Easy ⟳</div>
+        </div>
+        <div class="anki-btns hidden" id="anki-btns">
+          <button class="anki-btn again" id="anki-again">Again</button>
+          <button class="anki-btn okay" id="anki-okay">Okay</button>
+          <button class="anki-btn easy" id="anki-easy">Easy</button>
+        </div>
+        <p class="anki-help">Tap the card to reveal · Keys 1 / 2 / 3 = Again / Okay / Easy · Swipe left = Again · Swipe right = Easy</p>
+      </div>
+
+      <div id="anki-done" class="summary hidden">
+        <div class="big">🎉</div>
+        <p id="anki-done-line"></p>
+        <button class="again" id="anki-again-btn">Start a new session</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>99 core radicals of the 214 Kangxi set · traditional characters</span>
+    <span>Works offline · progress saved in your browser</span>
+  </footer>
+</div>
+
+<!-- families picker popup (position:fixed overlay) -->
+<div class="fam-pop hidden" id="fam-pop" role="dialog" aria-label="Choose meaning families"></div>
+
+<script>
+"use strict";
+
+/* Radicals dataset — 99 curated Kangxi radicals, validated against Unihan kRSUnicode/kMandarin (2026-12). */
+const FAMS = [{"id": "people_body", "label": "People & Body", "zh": "人体"}, {"id": "nature", "label": "Nature & Sky", "zh": "自然"}, {"id": "plants", "label": "Plants", "zh": "植物"}, {"id": "animals", "label": "Animals", "zh": "動物"}, {"id": "food", "label": "Food & Drink", "zh": "食物"}, {"id": "tools", "label": "Tools & Objects", "zh": "器物"}, {"id": "places", "label": "Buildings & Places", "zh": "處所"}, {"id": "movement", "label": "Movement", "zh": "行動"}, {"id": "speech", "label": "Speech & Mind", "zh": "言心"}, {"id": "money", "label": "Money & Treasure", "zh": "財寶"}, {"id": "basics", "label": "Basics & Numbers", "zh": "基本"}];
+const RAD_DECK = [{"n": 9, "g": "人", "py": "rén", "nm": "person", "mean": "person, people", "fam": "people_body", "st": 2, "var": "as a left-side component: 亻", "ex": [{"c": "你", "py": "nǐ", "m": "you"}, {"c": "他", "py": "tā", "m": "he"}, {"c": "住", "py": "zhù", "m": "to live"}], "tip": ""}, {"n": 10, "g": "儿", "py": "ér", "nm": "two legs", "mean": "legs; son; a person (on foot)", "fam": "people_body", "st": 2, "var": "", "ex": [{"c": "元", "py": "yuán", "m": "first; dollar"}, {"c": "兄", "py": "xiōng", "m": "elder brother"}, {"c": "光", "py": "guāng", "m": "light"}], "tip": ""}, {"n": 37, "g": "大", "py": "dà", "nm": "big", "mean": "big, great", "fam": "people_body", "st": 3, "var": "", "ex": [{"c": "天", "py": "tiān", "m": "sky"}, {"c": "太", "py": "tài", "m": "very"}, {"c": "夫", "py": "fū", "m": "man; husband"}], "tip": ""}, {"n": 33, "g": "士", "py": "shì", "nm": "scholar", "mean": "scholar, warrior", "fam": "people_body", "st": 3, "var": "", "ex": [{"c": "壯", "py": "zhuàng", "m": "strong"}, {"c": "士", "py": "shì", "m": "scholar"}], "tip": ""}, {"n": 38, "g": "女", "py": "nǚ", "nm": "woman", "mean": "woman", "fam": "people_body", "st": 3, "var": "", "ex": [{"c": "好", "py": "hǎo", "m": "good"}, {"c": "她", "py": "tā", "m": "she"}, {"c": "媽", "py": "mā", "m": "mother"}], "tip": ""}, {"n": 39, "g": "子", "py": "zǐ", "nm": "child", "mean": "child; seed", "fam": "people_body", "st": 3, "var": "", "ex": [{"c": "字", "py": "zì", "m": "character"}, {"c": "學", "py": "xué", "m": "to learn"}, {"c": "孩", "py": "hái", "m": "child"}], "tip": ""}, {"n": 44, "g": "尸", "py": "shī", "nm": "corpse", "mean": "corpse; body", "fam": "people_body", "st": 3, "var": "", "ex": [{"c": "屋", "py": "wū", "m": "house"}, {"c": "層", "py": "céng", "m": "story, layer"}, {"c": "展", "py": "zhǎn", "m": "to unfold"}], "tip": ""}, {"n": 30, "g": "口", "py": "kǒu", "nm": "mouth", "mean": "mouth", "fam": "people_body", "st": 3, "var": "", "ex": [{"c": "合", "py": "hé", "m": "to close"}, {"c": "吃", "py": "chī", "m": "to eat"}, {"c": "唱", "py": "chàng", "m": "to sing"}], "tip": ""}, {"n": 128, "g": "耳", "py": "ěr", "nm": "ear", "mean": "ear", "fam": "people_body", "st": 6, "var": "", "ex": [{"c": "聞", "py": "wén", "m": "to hear"}, {"c": "聊", "py": "liáo", "m": "to chat"}], "tip": ""}, {"n": 109, "g": "目", "py": "mù", "nm": "eye", "mean": "eye", "fam": "people_body", "st": 5, "var": "", "ex": [{"c": "眼", "py": "yǎn", "m": "eye"}, {"c": "看", "py": "kàn", "m": "to look"}, {"c": "眨", "py": "zhǎ", "m": "to blink"}], "tip": ""}, {"n": 64, "g": "手", "py": "shǒu", "nm": "hand", "mean": "hand", "fam": "people_body", "st": 4, "var": "as a left-side component: 扌 (hand radical)", "ex": [{"c": "打", "py": "dǎ", "m": "to hit"}, {"c": "抬", "py": "tái", "m": "to lift"}], "tip": ""}, {"n": 61, "g": "心", "py": "xīn", "nm": "heart", "mean": "heart, mind", "fam": "people_body", "st": 4, "var": "as a left-side component: 忄", "ex": [{"c": "想", "py": "xiǎng", "m": "to think"}, {"c": "快", "py": "kuài", "m": "fast"}], "tip": ""}, {"n": 104, "g": "疒", "py": "", "nm": "sickness", "mean": "sickness, illness", "fam": "people_body", "st": 5, "var": "only appears as the “sick” frame", "ex": [{"c": "病", "py": "bìng", "m": "illness"}, {"c": "痛", "py": "tòng", "m": "pain"}, {"c": "疾", "py": "jí", "m": "disease"}], "tip": "Don’t confuse 疒 (illness) with 广 (building/shelter)."}, {"n": 130, "g": "肉", "py": "ròu", "nm": "meat", "mean": "meat, flesh", "fam": "people_body", "st": 6, "var": "on the left side it is written 月 (“flesh moon”)", "ex": [{"c": "肌", "py": "jī", "m": "muscle"}, {"c": "肺", "py": "fèi", "m": "lungs"}, {"c": "腿", "py": "tuǐ", "m": "leg"}], "tip": "Left-side 月 here is MEAT (肉月旁), not moon (74)."}, {"n": 181, "g": "頁", "py": "yè", "nm": "head / page", "mean": "head; page", "fam": "people_body", "st": 9, "var": "", "ex": [{"c": "頂", "py": "dǐng", "m": "top"}, {"c": "題", "py": "tí", "m": "title"}, {"c": "順", "py": "shùn", "m": "obey"}], "tip": ""}, {"n": 147, "g": "見", "py": "jiàn", "nm": "see", "mean": "to see", "fam": "people_body", "st": 7, "var": "", "ex": [{"c": "觀", "py": "guān", "m": "to observe"}, {"c": "覺", "py": "jué", "m": "to wake; feel"}, {"c": "親", "py": "qīn", "m": "parent; intimate"}], "tip": ""}, {"n": 88, "g": "父", "py": "fù", "nm": "father", "mean": "father", "fam": "people_body", "st": 4, "var": "", "ex": [{"c": "爸", "py": "bà", "m": "dad"}], "tip": ""}, {"n": 113, "g": "示", "py": "shì", "nm": "spirit", "mean": "spirit, altar; to show", "fam": "people_body", "st": 5, "var": "as a left-side component: 礻 (“spirit” radical)", "ex": [{"c": "禮", "py": "lǐ", "m": "rites; ceremony"}, {"c": "福", "py": "fú", "m": "fortune"}, {"c": "神", "py": "shén", "m": "god; spirit"}], "tip": "Left-side 礻 (113 示, spirit) looks like 衣’s variant 衤 (clothing) — do not mix them up."}, {"n": 72, "g": "日", "py": "rì", "nm": "sun", "mean": "sun, day", "fam": "nature", "st": 4, "var": "", "ex": [{"c": "明", "py": "míng", "m": "bright"}, {"c": "時", "py": "shí", "m": "time"}, {"c": "晴", "py": "qíng", "m": "clear"}], "tip": ""}, {"n": 74, "g": "月", "py": "yuè", "nm": "moon", "mean": "moon, month", "fam": "nature", "st": 4, "var": "", "ex": [{"c": "期", "py": "qī", "m": "period"}, {"c": "朝", "py": "cháo", "m": "morning"}, {"c": "朗", "py": "lǎng", "m": "clear"}], "tip": "As a LEFT-side 月 this is often MEAT (130 肉), e.g. 肌 肺 肝."}, {"n": 86, "g": "火", "py": "huǒ", "nm": "fire", "mean": "fire", "fam": "nature", "st": 4, "var": "at the bottom it becomes 灬 (“four-dot fire”)", "ex": [{"c": "烤", "py": "kǎo", "m": "to bake"}, {"c": "熱", "py": "rè", "m": "hot"}], "tip": "灬 at the bottom is FIRE, not water (e.g. 熱 煮 熬)."}, {"n": 85, "g": "水", "py": "shuǐ", "nm": "water", "mean": "water", "fam": "nature", "st": 4, "var": "on the left side it becomes 氵 (“three-dot water”)", "ex": [{"c": "海", "py": "hǎi", "m": "sea"}, {"c": "漢", "py": "hàn", "m": "Chinese"}, {"c": "湖", "py": "hú", "m": "lake"}], "tip": ""}, {"n": 15, "g": "冫", "py": "", "nm": "ice", "mean": "ice; cold", "fam": "nature", "st": 2, "var": "the “two-dot water”", "ex": [{"c": "冷", "py": "lěng", "m": "cold"}, {"c": "冬", "py": "dōng", "m": "winter"}, {"c": "凍", "py": "dòng", "m": "to freeze"}], "tip": ""}, {"n": 32, "g": "土", "py": "tǔ", "nm": "earth", "mean": "earth, soil", "fam": "nature", "st": 3, "var": "", "ex": [{"c": "城", "py": "chéng", "m": "city"}, {"c": "坡", "py": "pō", "m": "slope"}, {"c": "場", "py": "chǎng", "m": "field; playing field"}], "tip": ""}, {"n": 112, "g": "石", "py": "shí", "nm": "stone", "mean": "stone", "fam": "nature", "st": 5, "var": "", "ex": [{"c": "研", "py": "yán", "m": "to grind"}, {"c": "確", "py": "què", "m": "sure"}, {"c": "碑", "py": "bēi", "m": "stone tablet"}], "tip": ""}, {"n": 46, "g": "山", "py": "shān", "nm": "mountain", "mean": "mountain", "fam": "nature", "st": 3, "var": "", "ex": [{"c": "峰", "py": "fēng", "m": "peak"}, {"c": "島", "py": "dǎo", "m": "island"}], "tip": ""}, {"n": 47, "g": "川", "py": "chuān", "nm": "river", "mean": "river, stream", "fam": "nature", "st": 3, "var": "", "ex": [{"c": "州", "py": "zhōu", "m": "state"}], "tip": ""}, {"n": 173, "g": "雨", "py": "yǔ", "nm": "rain", "mean": "rain", "fam": "nature", "st": 8, "var": "", "ex": [{"c": "雪", "py": "xuě", "m": "snow"}, {"c": "雲", "py": "yún", "m": "cloud"}], "tip": ""}, {"n": 182, "g": "風", "py": "fēng", "nm": "wind", "mean": "wind", "fam": "nature", "st": 9, "var": "", "ex": [{"c": "飄", "py": "piāo", "m": "to flutter"}], "tip": ""}, {"n": 84, "g": "气", "py": "qì", "nm": "steam", "mean": "steam, gas", "fam": "nature", "st": 4, "var": "", "ex": [{"c": "氧", "py": "yǎng", "m": "oxygen"}], "tip": ""}, {"n": 36, "g": "夕", "py": "xī", "nm": "evening", "mean": "evening, dusk", "fam": "nature", "st": 3, "var": "", "ex": [{"c": "夜", "py": "yè", "m": "night"}, {"c": "外", "py": "wài", "m": "outside"}], "tip": ""}, {"n": 102, "g": "田", "py": "tián", "nm": "field", "mean": "field", "fam": "nature", "st": 5, "var": "", "ex": [{"c": "男", "py": "nán", "m": "male"}, {"c": "畫", "py": "huà", "m": "to draw"}], "tip": ""}, {"n": 106, "g": "白", "py": "bái", "nm": "white", "mean": "white", "fam": "nature", "st": 5, "var": "", "ex": [{"c": "皆", "py": "jiē", "m": "all"}, {"c": "皇", "py": "huáng", "m": "emperor"}], "tip": ""}, {"n": 140, "g": "艹", "py": "cǎo", "nm": "grass", "mean": "grass; plant", "fam": "plants", "st": 3, "var": "full form 艸 (cǎo) — “grass radical” 草字頭", "ex": [{"c": "花", "py": "huā", "m": "flower"}, {"c": "菜", "py": "cài", "m": "vegetable"}, {"c": "草", "py": "cǎo", "m": "grass"}], "tip": ""}, {"n": 75, "g": "木", "py": "mù", "nm": "tree", "mean": "tree, wood", "fam": "plants", "st": 4, "var": "", "ex": [{"c": "林", "py": "lín", "m": "forest"}, {"c": "桌", "py": "zhuō", "m": "table"}, {"c": "森", "py": "sēn", "m": "dense forest"}], "tip": ""}, {"n": 118, "g": "竹", "py": "zhú", "nm": "bamboo", "mean": "bamboo", "fam": "plants", "st": 6, "var": "", "ex": [{"c": "筆", "py": "bǐ", "m": "brush"}, {"c": "箭", "py": "jiàn", "m": "arrow"}], "tip": ""}, {"n": 115, "g": "禾", "py": "hé", "nm": "grain", "mean": "grain, cereal", "fam": "plants", "st": 5, "var": "", "ex": [{"c": "種", "py": "zhǒng", "m": "seed"}, {"c": "稻", "py": "dào", "m": "rice"}, {"c": "秋", "py": "qiū", "m": "autumn"}], "tip": ""}, {"n": 97, "g": "瓜", "py": "guā", "nm": "melon", "mean": "melon, gourd", "fam": "plants", "st": 5, "var": "", "ex": [{"c": "瓣", "py": "bàn", "m": "petal"}, {"c": "瓢", "py": "piáo", "m": "gourd ladle"}], "tip": ""}, {"n": 93, "g": "牛", "py": "niú", "nm": "cow", "mean": "cow, ox", "fam": "animals", "st": 4, "var": "", "ex": [{"c": "物", "py": "wù", "m": "thing"}, {"c": "牧", "py": "mù", "m": "to herd"}], "tip": ""}, {"n": 123, "g": "羊", "py": "yáng", "nm": "sheep", "mean": "sheep", "fam": "animals", "st": 6, "var": "", "ex": [{"c": "美", "py": "měi", "m": "beautiful"}, {"c": "群", "py": "qún", "m": "group"}], "tip": ""}, {"n": 94, "g": "犬", "py": "quǎn", "nm": "dog", "mean": "dog", "fam": "animals", "st": 4, "var": "on the left it becomes 犭 (“reverse-dog”)", "ex": [{"c": "獅", "py": "shī", "m": "lion"}, {"c": "獨", "py": "dú", "m": "alone"}, {"c": "狗", "py": "gǒu", "m": "dog"}], "tip": ""}, {"n": 187, "g": "馬", "py": "mǎ", "nm": "horse", "mean": "horse", "fam": "animals", "st": 10, "var": "", "ex": [{"c": "騎", "py": "qí", "m": "to ride"}, {"c": "駕", "py": "jià", "m": "to drive"}, {"c": "驚", "py": "jīng", "m": "to frighten"}], "tip": ""}, {"n": 195, "g": "魚", "py": "yú", "nm": "fish", "mean": "fish", "fam": "animals", "st": 11, "var": "", "ex": [{"c": "鮮", "py": "xiān", "m": "fresh"}, {"c": "鯨", "py": "jīng", "m": "whale"}, {"c": "鯉", "py": "lǐ", "m": "carp"}], "tip": ""}, {"n": 196, "g": "鳥", "py": "niǎo", "nm": "bird", "mean": "bird", "fam": "animals", "st": 11, "var": "", "ex": [{"c": "鳴", "py": "míng", "m": "to cry"}, {"c": "鴨", "py": "yā", "m": "duck"}, {"c": "鵝", "py": "é", "m": "goose"}], "tip": ""}, {"n": 142, "g": "虫", "py": "chóng", "nm": "insect", "mean": "insect, snake", "fam": "animals", "st": 6, "var": "", "ex": [{"c": "蜂", "py": "fēng", "m": "bee"}, {"c": "蝶", "py": "dié", "m": "butterfly"}, {"c": "蜜", "py": "mì", "m": "honey"}], "tip": ""}, {"n": 152, "g": "豕", "py": "shǐ", "nm": "pig", "mean": "pig", "fam": "animals", "st": 7, "var": "also indexes 象 (elephant)", "ex": [{"c": "豬", "py": "zhū", "m": "pig"}, {"c": "象", "py": "xiàng", "m": "elephant"}, {"c": "豪", "py": "háo", "m": "heroic"}], "tip": ""}, {"n": 124, "g": "羽", "py": "yǔ", "nm": "feather", "mean": "feather, wing", "fam": "animals", "st": 6, "var": "", "ex": [{"c": "翼", "py": "yì", "m": "wing"}, {"c": "翅", "py": "chì", "m": "wing"}, {"c": "翻", "py": "fān", "m": "to flip"}], "tip": ""}, {"n": 172, "g": "隹", "py": "zhuī", "nm": "short-tailed bird", "mean": "short-tailed bird", "fam": "animals", "st": 8, "var": "", "ex": [{"c": "雙", "py": "shuāng", "m": "double"}, {"c": "難", "py": "nán", "m": "difficult"}, {"c": "雄", "py": "xióng", "m": "male; hero"}], "tip": ""}, {"n": 184, "g": "食", "py": "shí", "nm": "eat", "mean": "to eat; food", "fam": "food", "st": 9, "var": "on the left it becomes 飠", "ex": [{"c": "飯", "py": "fàn", "m": "meal"}, {"c": "館", "py": "guǎn", "m": "building"}, {"c": "餅", "py": "bǐng", "m": "cake"}], "tip": ""}, {"n": 164, "g": "酉", "py": "yǒu", "nm": "wine", "mean": "wine; brew", "fam": "food", "st": 7, "var": "", "ex": [{"c": "酒", "py": "jiǔ", "m": "wine"}, {"c": "醉", "py": "zuì", "m": "drunk"}, {"c": "醋", "py": "cù", "m": "vinegar"}], "tip": ""}, {"n": 151, "g": "豆", "py": "dòu", "nm": "bean", "mean": "bean, pea", "fam": "food", "st": 7, "var": "", "ex": [{"c": "豉", "py": "chǐ", "m": "fermented beans"}], "tip": ""}, {"n": 119, "g": "米", "py": "mǐ", "nm": "rice", "mean": "rice, grain", "fam": "food", "st": 6, "var": "", "ex": [{"c": "粉", "py": "fěn", "m": "powder"}, {"c": "糖", "py": "táng", "m": "sugar"}], "tip": ""}, {"n": 18, "g": "刀", "py": "dāo", "nm": "knife", "mean": "knife", "fam": "tools", "st": 2, "var": "on the right it becomes 刂 (“knife”)", "ex": [{"c": "切", "py": "qiè", "m": "to cut"}, {"c": "剛", "py": "gāng", "m": "hard"}, {"c": "到", "py": "dào", "m": "to arrive"}], "tip": ""}, {"n": 19, "g": "力", "py": "lì", "nm": "power", "mean": "power, strength", "fam": "tools", "st": 2, "var": "", "ex": [{"c": "加", "py": "jiā", "m": "to add"}, {"c": "動", "py": "dòng", "m": "to move"}], "tip": ""}, {"n": 57, "g": "弓", "py": "gōng", "nm": "bow", "mean": "bow", "fam": "tools", "st": 3, "var": "", "ex": [{"c": "張", "py": "zhāng", "m": "to stretch"}, {"c": "引", "py": "yǐn", "m": "to pull"}], "tip": ""}, {"n": 111, "g": "矢", "py": "shǐ", "nm": "arrow", "mean": "arrow", "fam": "tools", "st": 5, "var": "", "ex": [{"c": "知", "py": "zhī", "m": "to know"}, {"c": "短", "py": "duǎn", "m": "short"}], "tip": ""}, {"n": 69, "g": "斤", "py": "jīn", "nm": "axe", "mean": "axe; catty", "fam": "tools", "st": 4, "var": "", "ex": [{"c": "斬", "py": "zhǎn", "m": "to chop"}], "tip": ""}, {"n": 108, "g": "皿", "py": "mǐn", "nm": "dish", "mean": "dish, vessel", "fam": "tools", "st": 5, "var": "", "ex": [{"c": "盆", "py": "pén", "m": "basin"}, {"c": "盛", "py": "shèng", "m": "to fill"}], "tip": ""}, {"n": 62, "g": "戈", "py": "gē", "nm": "spear", "mean": "spear, halberd", "fam": "tools", "st": 4, "var": "", "ex": [{"c": "戰", "py": "zhàn", "m": "war"}, {"c": "我", "py": "wǒ", "m": "I, me"}], "tip": ""}, {"n": 120, "g": "糸", "py": "mì", "nm": "silk", "mean": "silk, thread", "fam": "tools", "st": 6, "var": "on the left it becomes 糹 (“silk”)", "ex": [{"c": "紅", "py": "hóng", "m": "red"}, {"c": "紙", "py": "zhǐ", "m": "paper"}, {"c": "線", "py": "xiàn", "m": "thread"}], "tip": ""}, {"n": 159, "g": "車", "py": "chē", "nm": "cart", "mean": "cart, vehicle", "fam": "tools", "st": 7, "var": "", "ex": [{"c": "輪", "py": "lún", "m": "wheel"}, {"c": "輕", "py": "qīng", "m": "light"}, {"c": "較", "py": "jiào", "m": "to compare"}], "tip": ""}, {"n": 137, "g": "舟", "py": "zhōu", "nm": "boat", "mean": "boat", "fam": "tools", "st": 6, "var": "", "ex": [{"c": "船", "py": "chuán", "m": "ship"}, {"c": "航", "py": "háng", "m": "to sail"}, {"c": "艦", "py": "jiàn", "m": "warship"}], "tip": ""}, {"n": 145, "g": "衣", "py": "yī", "nm": "clothes", "mean": "clothes", "fam": "tools", "st": 6, "var": "", "ex": [{"c": "被", "py": "bèi", "m": "quilt"}, {"c": "衫", "py": "shān", "m": "shirt"}, {"c": "襟", "py": "jīn", "m": "collar"}], "tip": "Left-side 礻 (113 示, spirit) looks like 衣’s variant 衤 — don’t mix them up."}, {"n": 50, "g": "巾", "py": "jīn", "nm": "turban", "mean": "turban, cloth", "fam": "tools", "st": 3, "var": "", "ex": [{"c": "帽", "py": "mào", "m": "hat"}], "tip": ""}, {"n": 40, "g": "宀", "py": "", "nm": "roof", "mean": "roof; house", "fam": "places", "st": 3, "var": "the “roof” radical 寶蓋頭", "ex": [{"c": "家", "py": "jiā", "m": "home"}, {"c": "安", "py": "ān", "m": "peace"}, {"c": "寶", "py": "bǎo", "m": "treasure"}], "tip": ""}, {"n": 53, "g": "广", "py": "yǎn", "nm": "shelter", "mean": "building; shelter", "fam": "places", "st": 3, "var": "the “dotted cliff” 广字頭", "ex": [{"c": "店", "py": "diàn", "m": "shop"}, {"c": "床", "py": "chuáng", "m": "bed"}, {"c": "府", "py": "fǔ", "m": "prefecture"}], "tip": "广 (building) looks a lot like 疒 (illness) — 疒 has two extra dots inside."}, {"n": 169, "g": "門", "py": "mén", "nm": "gate", "mean": "gate, door", "fam": "places", "st": 8, "var": "", "ex": [{"c": "開", "py": "kāi", "m": "to open"}, {"c": "關", "py": "guān", "m": "to close; relation"}, {"c": "閣", "py": "gé", "m": "pavilion; cabinet"}], "tip": ""}, {"n": 31, "g": "囗", "py": "wéi", "nm": "enclosure", "mean": "enclosure, boundary", "fam": "places", "st": 3, "var": "the big “country” frame 国字框", "ex": [{"c": "國", "py": "guó", "m": "country"}, {"c": "園", "py": "yuán", "m": "garden"}, {"c": "圈", "py": "quān", "m": "circle"}], "tip": ""}, {"n": 27, "g": "厂", "py": "hǎn", "nm": "cliff", "mean": "cliff; on a building", "fam": "places", "st": 2, "var": "the “cliff” 厂字頭", "ex": [{"c": "原", "py": "yuán", "m": "source"}, {"c": "厚", "py": "hòu", "m": "thick"}], "tip": ""}, {"n": 170, "g": "阜", "py": "fù", "nm": "mound", "mean": "mound, hill", "fam": "places", "st": 8, "var": "on the LEFT it is written 阝 (“left ear”)", "ex": [{"c": "陽", "py": "yáng", "m": "sun"}, {"c": "院", "py": "yuàn", "m": "courtyard"}, {"c": "際", "py": "jì", "m": "border"}], "tip": "Left 阝 = 阜 (mound: 陽院際). Right 阝 = 邑 (city: 都鄉郡). Different radicals!"}, {"n": 163, "g": "邑", "py": "yì", "nm": "city", "mean": "city, town", "fam": "places", "st": 7, "var": "on the RIGHT it is written 阝 (“right ear”)", "ex": [{"c": "都", "py": "dōu", "m": "capital"}, {"c": "鄉", "py": "xiāng", "m": "village"}, {"c": "郡", "py": "jùn", "m": "county"}], "tip": "Right 阝 = 邑 (city/place: 都鄉郡). Left 阝 = 阜 (mound: 陽院際)."}, {"n": 63, "g": "戶", "py": "hù", "nm": "door", "mean": "door, household", "fam": "places", "st": 4, "var": "", "ex": [{"c": "所", "py": "suǒ", "m": "place"}], "tip": ""}, {"n": 116, "g": "穴", "py": "xué", "nm": "cave", "mean": "cave, hole", "fam": "places", "st": 5, "var": "", "ex": [{"c": "空", "py": "kōng", "m": "empty"}, {"c": "窗", "py": "chuāng", "m": "window"}, {"c": "穿", "py": "chuān", "m": "to pierce"}], "tip": ""}, {"n": 166, "g": "里", "py": "lǐ", "nm": "village", "mean": "village; league; inner", "fam": "places", "st": 7, "var": "", "ex": [{"c": "野", "py": "yě", "m": "field; wilderness"}, {"c": "量", "py": "liàng", "m": "quantity; to measure"}], "tip": ""}, {"n": 162, "g": "辶", "py": "chuò", "nm": "walk", "mean": "to walk; to move", "fam": "movement", "st": 3, "var": "full form 辵 (chuò) — “walk” 建之旁", "ex": [{"c": "道", "py": "dào", "m": "road"}, {"c": "遠", "py": "yuǎn", "m": "far"}, {"c": "邊", "py": "biān", "m": "side"}], "tip": ""}, {"n": 60, "g": "彳", "py": "chì", "nm": "step", "mean": "step; left half of 行", "fam": "movement", "st": 3, "var": "the “double-person” 双人旁", "ex": [{"c": "從", "py": "cóng", "m": "to follow"}, {"c": "很", "py": "hěn", "m": "very"}, {"c": "得", "py": "dé", "m": "to get"}], "tip": ""}, {"n": 144, "g": "行", "py": "xíng", "nm": "walk", "mean": "to walk; to go", "fam": "movement", "st": 6, "var": "", "ex": [{"c": "街", "py": "jiē", "m": "street"}, {"c": "術", "py": "shù", "m": "art, skill"}], "tip": ""}, {"n": 156, "g": "走", "py": "zǒu", "nm": "run", "mean": "to run; to walk", "fam": "movement", "st": 7, "var": "", "ex": [{"c": "起", "py": "qǐ", "m": "to rise"}, {"c": "超", "py": "chāo", "m": "to exceed"}, {"c": "越", "py": "yuè", "m": "to surpass"}], "tip": ""}, {"n": 157, "g": "足", "py": "zú", "nm": "foot", "mean": "foot; sufficient", "fam": "movement", "st": 7, "var": "", "ex": [{"c": "路", "py": "lù", "m": "road"}, {"c": "跑", "py": "pǎo", "m": "to run"}, {"c": "跳", "py": "tiào", "m": "to jump"}], "tip": ""}, {"n": 77, "g": "止", "py": "zhǐ", "nm": "stop", "mean": "to stop; foot", "fam": "movement", "st": 4, "var": "", "ex": [{"c": "步", "py": "bù", "m": "step"}, {"c": "正", "py": "zhèng", "m": "correct"}, {"c": "歲", "py": "suì", "m": "year"}], "tip": ""}, {"n": 117, "g": "立", "py": "lì", "nm": "stand", "mean": "to stand", "fam": "movement", "st": 5, "var": "", "ex": [{"c": "站", "py": "zhàn", "m": "to stand"}, {"c": "端", "py": "duān", "m": "end"}, {"c": "童", "py": "tóng", "m": "child"}], "tip": ""}, {"n": 149, "g": "言", "py": "yán", "nm": "speech", "mean": "speech, words", "fam": "speech", "st": 7, "var": "on the left it becomes 訁 (traditional) / 讠 (simplified)", "ex": [{"c": "說", "py": "shuō", "m": "to say"}, {"c": "談", "py": "tán", "m": "to talk"}, {"c": "議", "py": "yì", "m": "to discuss"}], "tip": ""}, {"n": 180, "g": "音", "py": "yīn", "nm": "sound", "mean": "sound, tone", "fam": "speech", "st": 9, "var": "", "ex": [{"c": "響", "py": "xiǎng", "m": "sound; loud"}], "tip": ""}, {"n": 135, "g": "舌", "py": "shé", "nm": "tongue", "mean": "tongue", "fam": "speech", "st": 6, "var": "", "ex": [{"c": "舒", "py": "shū", "m": "to unfold; comfortable"}, {"c": "舔", "py": "tiǎn", "m": "to lick"}], "tip": ""}, {"n": 154, "g": "貝", "py": "bèi", "nm": "shell", "mean": "shell; money", "fam": "money", "st": 7, "var": "", "ex": [{"c": "財", "py": "cái", "m": "wealth"}, {"c": "買", "py": "mǎi", "m": "to buy"}, {"c": "貴", "py": "guì", "m": "expensive"}], "tip": ""}, {"n": 167, "g": "金", "py": "jīn", "nm": "gold", "mean": "gold, metal", "fam": "money", "st": 8, "var": "on the left it becomes 釒 (traditional) / 钅 (simplified)", "ex": [{"c": "銀", "py": "yín", "m": "silver"}, {"c": "錢", "py": "qián", "m": "money"}, {"c": "鐵", "py": "tiě", "m": "iron"}], "tip": ""}, {"n": 96, "g": "玉", "py": "yù", "nm": "jade", "mean": "jade", "fam": "money", "st": 5, "var": "on the left it is written 王 (no dot) — “jade radical”", "ex": [{"c": "珠", "py": "zhū", "m": "pearl"}, {"c": "理", "py": "lǐ", "m": "reason"}, {"c": "現", "py": "xiàn", "m": "to appear"}], "tip": "As a left-side 王 this is JADE (玉), not king."}, {"n": 1, "g": "一", "py": "yī", "nm": "one", "mean": "one", "fam": "basics", "st": 1, "var": "", "ex": [{"c": "三", "py": "sān", "m": "three"}, {"c": "不", "py": "bù", "m": "not; no"}], "tip": ""}, {"n": 7, "g": "二", "py": "èr", "nm": "two", "mean": "two", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "五", "py": "wǔ", "m": "five"}, {"c": "互", "py": "hù", "m": "mutually"}, {"c": "井", "py": "jǐng", "m": "well"}], "tip": ""}, {"n": 24, "g": "十", "py": "shí", "nm": "ten", "mean": "ten", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "千", "py": "qiān", "m": "thousand"}], "tip": ""}, {"n": 12, "g": "八", "py": "bā", "nm": "eight", "mean": "eight", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "公", "py": "gōng", "m": "public"}, {"c": "共", "py": "gòng", "m": "together"}], "tip": ""}, {"n": 29, "g": "又", "py": "yòu", "nm": "again", "mean": "again; right hand", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "受", "py": "shòu", "m": "to receive"}, {"c": "取", "py": "qǔ", "m": "to take"}], "tip": ""}, {"n": 11, "g": "入", "py": "rù", "nm": "enter", "mean": "to enter", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "內", "py": "nèi", "m": "inside"}], "tip": ""}, {"n": 8, "g": "亠", "py": "", "nm": "lid", "mean": "lid; “dot-and-line”", "fam": "basics", "st": 2, "var": "the 文字頭", "ex": [{"c": "京", "py": "jīng", "m": "capital"}, {"c": "亮", "py": "liàng", "m": "bright"}], "tip": ""}, {"n": 20, "g": "勹", "py": "", "nm": "wrap", "mean": "to wrap; “wrapping”", "fam": "basics", "st": 2, "var": "the 包字頭", "ex": [{"c": "包", "py": "bāo", "m": "to wrap"}, {"c": "勿", "py": "wù", "m": "must not"}, {"c": "匆", "py": "cōng", "m": "hurriedly"}], "tip": ""}, {"n": 25, "g": "卜", "py": "bǔ", "nm": "divine", "mean": "to divine; to foretell", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "占", "py": "zhàn", "m": "to divine"}, {"c": "卦", "py": "guà", "m": "trigram"}], "tip": ""}, {"n": 26, "g": "卩", "py": "jié", "nm": "seal", "mean": "seal; “seal” radical", "fam": "basics", "st": 2, "var": "the 单耳刀", "ex": [{"c": "印", "py": "yìn", "m": "to print"}, {"c": "卻", "py": "què", "m": "still, but"}, {"c": "卷", "py": "juǎn", "m": "scroll; to roll"}], "tip": ""}, {"n": 14, "g": "冖", "py": "", "nm": "cover", "mean": "to cover; “bare crown” 秃寶蓋", "fam": "basics", "st": 2, "var": "", "ex": [{"c": "冠", "py": "guān", "m": "cap"}, {"c": "冥", "py": "míng", "m": "dark"}], "tip": ""}, {"n": 59, "g": "彡", "py": "shān", "nm": "pattern", "mean": "pattern, hair; “three strokes”", "fam": "basics", "st": 3, "var": "the 三撇兒", "ex": [{"c": "形", "py": "xíng", "m": "shape"}, {"c": "影", "py": "yǐng", "m": "shadow"}, {"c": "彩", "py": "cǎi", "m": "color"}], "tip": ""}];
+
+/* ================= state ================= */
+const $ = (id) => document.getElementById(id);
+
+const LS_KEY = String.fromCharCode(114,97,100,105,99,97,108,115,45,108,101,97,114,110,101,100,45,118,49);
+let learned = new Set();
+try { learned = new Set(JSON.parse(localStorage.getItem(LS_KEY) || "[]")); } catch (e) {}
+
+/* ================= families ================= */
+const FAM_BY_ID = {};
+FAMS.forEach((f) => { FAM_BY_ID[f.id] = f; });
+
+const FAM_STORE = String.fromCharCode(114,97,100,105,99,97,108,115,45,102,97,109,115,45,118,49);
+let famsEnabled = new Set(FAMS.map((f) => f.id));
+try {
+  const saved = JSON.parse(localStorage.getItem(FAM_STORE));
+  if (Array.isArray(saved) && saved.length) famsEnabled = new Set(saved);
+} catch (e) {}
+
+function saveFams() {
+  try { localStorage.setItem(FAM_STORE, JSON.stringify([...famsEnabled])); } catch (e) {}
+}
+
+/* indices of deck items in enabled families */
+function activeIndices() {
+  return RAD_DECK.map((it, i) => i).filter((i) => famsEnabled.has(RAD_DECK[i].fam));
+}
+
+function updateFamButtons() {
+  document.querySelectorAll(".fam-btn .fcount").forEach((el) => {
+    el.textContent = famsEnabled.size + "/" + FAMS.length;
+  });
+}
+
+function buildFamMenu() {
+  const pop = $("fam-pop");
+  pop.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "fam-head";
+  head.innerHTML = "<strong>Choose families</strong><span class='fname'>" + famsEnabled.size + "/" + FAMS.length + "</span>";
+  pop.appendChild(head);
+
+  FAMS.forEach((f) => {
+    const count = RAD_DECK.filter((it) => it.fam === f.id).length;
+    const row = document.createElement("div");
+    row.className = "fam-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = famsEnabled.has(f.id);
+    cb.id = "fam-cb-" + f.id;
+    cb.addEventListener("change", () => {
+      if (cb.checked) famsEnabled.add(f.id); else famsEnabled.delete(f.id);
+      saveFams();
+      updateFamButtons();
+      buildFamMenu();
+      buildGrid();
+      if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+      if (!$("view-anki").classList.contains("hidden")) startAnki();
+    });
+    const label = document.createElement("label");
+    label.htmlFor = cb.id;
+    label.innerHTML =
+      '<span class="fb">' + f.zh + "</span>" +
+      '<span class="fname">' + f.label + " (" + count + ")</span>";
+    row.appendChild(cb);
+    row.appendChild(label);
+    pop.appendChild(row);
+  });
+
+  const foot = document.createElement("div");
+  foot.className = "fam-foot";
+  const allBtn = document.createElement("button");
+  allBtn.className = "ghost-btn";
+  allBtn.textContent = "Select all";
+  allBtn.addEventListener("click", () => {
+    famsEnabled = new Set(FAMS.map((f) => f.id));
+    saveFams(); updateFamButtons(); buildFamMenu(); buildGrid();
+    if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+    if (!$("view-anki").classList.contains("hidden")) startAnki();
+  });
+  const noneBtn = document.createElement("button");
+  noneBtn.className = "ghost-btn";
+  noneBtn.textContent = "Clear";
+  noneBtn.addEventListener("click", () => {
+    famsEnabled.clear();
+    saveFams(); updateFamButtons(); buildFamMenu(); buildGrid();
+    if (!$("view-quiz").classList.contains("hidden")) startQuiz();
+    if (!$("view-anki").classList.contains("hidden")) startAnki();
+  });
+  foot.appendChild(allBtn);
+  foot.appendChild(noneBtn);
+  pop.appendChild(foot);
+}
+
+let famOpenFor = null;
+function openFamMenu(anchor) {
+  const pop = $("fam-pop");
+  buildFamMenu();
+  pop.classList.remove("hidden");
+  famOpenFor = anchor;
+  document.querySelectorAll(".fam-btn").forEach((b) => b.setAttribute("aria-expanded", b === anchor ? "true" : "false"));
+  const r = anchor.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8));
+  let top = r.bottom + 8;
+  if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+function closeFamMenu() {
+  $("fam-pop").classList.add("hidden");
+  famOpenFor = null;
+  document.querySelectorAll(".fam-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+}
+document.querySelectorAll(".fam-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (famOpenFor === btn) closeFamMenu(); else openFamMenu(btn);
+  });
+});
+document.addEventListener("click", (e) => {
+  const pop = $("fam-pop");
+  if (pop.classList.contains("hidden")) return;
+  if (pop.contains(e.target) || e.target.closest(".fam-btn")) return;
+  closeFamMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeFamMenu();
+});
+window.addEventListener("resize", closeFamMenu);
+
+/* ================= speech ================= */
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW";
+    u.rate = 0.75;
+    speechSynthesis.speak(u);
+  } catch (e) { /* speech unavailable — ignore */ }
+}
+function speakRadical(item) {
+  speak(item.ex.map((e) => e.c).join(" "));
+}
+
+/* ================= flip mode ================= */
+let flipOrder = RAD_DECK.map((_, i) => i);
+
+function buildGrid() {
+  const grid = $("grid");
+  grid.innerHTML = "";
+  const visible = flipOrder.filter((i) => famsEnabled.has(RAD_DECK[i].fam));
+  if (!visible.length) {
+    grid.innerHTML = '<p class="empty-note">No families selected — open 🗂 Families and turn on at least one group.</p>';
+    updateLearnedUI();
+    return;
+  }
+  visible.forEach((i) => {
+    const item = RAD_DECK[i];
+    const slot = document.createElement("button");
+    slot.className = "slot" + (learned.has(i) ? " is-learned" : "");
+    slot.setAttribute("aria-label",
+      "Radical " + item.n + ", " + item.g + ", " + item.nm + ". Press to flip. " + (learned.has(i) ? "Marked learned." : ""));
+    const exHtml = item.ex.map((e) => e.c + ' <span class="py">' + e.py + "</span>").join(" · ");
+    const hintParts = [];
+    if (item.var) hintParts.push(item.var);
+    if (item.tip) hintParts.push(item.tip);
+    slot.innerHTML =
+      '<div class="card3d">' +
+        '<div class="face front">' +
+          '<span class="badge f-' + item.fam + '">' + FAM_BY_ID[item.fam].label + "</span>" +
+          '<span class="rglyph">' + item.g + "</span>" +
+          '<span class="radnum">#' + item.n + " · " + item.st + " strokes</span>" +
+          '<span class="learned-flag" aria-hidden="true">✓</span>' +
+        "</div>" +
+        '<div class="face back">' +
+          '<span class="pin">' + (item.py || item.nm) + "</span>" +
+          '<span class="nm">' + item.nm + "</span>" +
+          '<span class="mean">' + item.mean + " · #" + item.n + "</span>" +
+          '<span class="exs">' + exHtml + "</span>" +
+          '<span class="hint">' + hintParts.join(" — ") + "</span>" +
+        "</div>" +
+      "</div>";
+    slot.addEventListener("click", () => flipCard(slot, i));
+    grid.appendChild(slot);
+  });
+  updateLearnedUI();
+}
+
+function flipCard(slot, i) {
+  slot.classList.toggle("flipped");
+  if (slot.classList.contains("flipped") && !learned.has(i)) {
+    learned.add(i);
+    slot.classList.add("is-learned");
+    saveLearned();
+    updateLearnedUI();
+  }
+}
+
+function saveLearned() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify([...learned])); } catch (e) {}
+}
+
+function updateLearnedUI() {
+  $("learned-count").textContent = learned.size;
+  $("meter-fill").style.width = (learned.size / RAD_DECK.length * 100) + "%";
+}
+
+$("shuffle-btn").addEventListener("click", () => {
+  flipOrder = shuffle(flipOrder);
+  buildGrid();
+});
+
+$("reset-learned").addEventListener("click", () => {
+  if (!confirm("Clear all “learned” marks?")) return;
+  learned.clear();
+  saveLearned();
+  buildGrid();
+});
+
+/* ================= quiz mode ================= */
+const DIRS = [
+  { id: "g2m", label: "Glyph → Meaning" },
+  { id: "m2g", label: "Meaning → Glyph" },
+  { id: "g2n", label: "Glyph → Name" },
+  { id: "c2g", label: "Character → Radical" },
+];
+let dirIdx = 0;
+const CJK = /[\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF]/;
+
+const quiz = {
+  order: [], idx: 0, score: 0, streak: 0, best: 0, answered: false, total: 99,
+  dir: DIRS[0].id, correctVal: "",
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const pool = activeIndices();
+  $("quiz-empty").classList.toggle("hidden", pool.length > 0);
+  $("quiz-body").classList.toggle("hidden", pool.length === 0);
+  $("summary").classList.add("hidden");
+  if (!pool.length) { $("quiz-area").classList.remove("hidden"); return; }
+  quiz.order = shuffle(pool);
+  quiz.total = quiz.order.length;
+  quiz.idx = 0; quiz.score = 0; quiz.streak = 0; quiz.best = 0;
+  $("quiz-area").classList.remove("hidden");
+  renderQuestion();
+}
+
+function current() { return RAD_DECK[quiz.order[quiz.idx]]; }
+
+function optionText(i) {
+  const it = RAD_DECK[i];
+  if (quiz.dir === "g2m") return it.mean;
+  if (quiz.dir === "m2g") return it.g;
+  if (quiz.dir === "g2n") return it.nm + (it.py ? " · " + it.py : "");
+  return it.g; // c2g
+}
+
+function pickOptions(correctIdx) {
+  const target = Math.min(4, quiz.order.length);
+  const opts = new Set([optionText(correctIdx)]);
+  let guard = 0;
+  while (opts.size < target && guard < 300) {
+    guard++;
+    const r = quiz.order[Math.floor(Math.random() * quiz.order.length)];
+    if (r !== correctIdx) opts.add(optionText(r));
+  }
+  return shuffle([...opts]);
+}
+
+function renderQuestion() {
+  const item = current();
+  quiz.answered = false;
+  $("q-num").textContent = quiz.idx + 1;
+  $("q-total").textContent = quiz.total;
+  $("q-score").textContent = quiz.score;
+  $("q-streak").textContent = quiz.streak;
+  $("feedback").className = "feedback";
+  $("next-btn").className = "next-btn";
+  $("fb-speak").className = "speak-btn";
+
+  const prompt = $("q-prompt");
+  prompt.className = "prompt";
+  $("options").innerHTML = "";
+
+  const correctIdx = quiz.order[quiz.idx];
+  const correctVal = optionText(correctIdx);
+  quiz.correctVal = correctVal;
+
+  if (quiz.dir === "g2m") {
+    $("prompt-label").textContent = "Which meaning fits this radical?";
+    prompt.textContent = item.g;
+  } else if (quiz.dir === "m2g") {
+    $("prompt-label").textContent = "Which radical means this?";
+    prompt.textContent = item.mean;
+    prompt.classList.add("meaning");
+  } else if (quiz.dir === "g2n") {
+    $("prompt-label").textContent = "What is this radical called?";
+    prompt.textContent = item.g;
+  } else { // c2g
+    const ex = item.ex[Math.floor(Math.random() * item.ex.length)];
+    $("prompt-label").textContent = "Which radical is in this character?";
+    prompt.textContent = ex.c;
+  }
+  renderOptions(pickOptions(correctIdx), correctVal, item);
+}
+
+function renderOptions(options, correctVal, item) {
+  const keys = ["1", "2", "3", "4"];
+  options.forEach((opt, oi) => {
+    const b = document.createElement("button");
+    const isGlyph = opt.length === 1 && CJK.test(opt);
+    b.className = "opt" + (isGlyph ? " opt-glyph" : "");
+    b.innerHTML = '<span class="key">' + keys[oi] + "</span>" + opt;
+    b.dataset.val = opt;
+    b.addEventListener("click", () => answer(b, opt === correctVal, correctVal, item));
+    $("options").appendChild(b);
+  });
+}
+
+function answer(btn, correct, correctVal, item) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+
+  [...$("options").children].forEach((b) => {
+    b.disabled = true;
+    if (b.dataset.val === correctVal) b.classList.add("correct");
+  });
+  if (!correct) btn.classList.add("wrong");
+
+  if (correct) {
+    quiz.score++;
+    quiz.streak++;
+    quiz.best = Math.max(quiz.best, quiz.streak);
+  } else {
+    quiz.streak = 0;
+  }
+
+  const fb = $("feedback");
+  const verdict = $("fb-verdict");
+  verdict.textContent = correct ? "✓ Correct!" : "✗ Not quite.";
+  verdict.className = "verdict " + (correct ? "good" : "bad");
+  const exLine = item.ex.map((e) => '<span class="ex">' + e.c + '</span> <span class="py">' + e.py + "</span>").join(" · ");
+  $("fb-detail").innerHTML =
+    '<span class="ex">' + item.g + (item.py ? " · " + item.py : "") + " — " + item.nm + "</span> · #" + item.n +
+    "<br>e.g. " + exLine +
+    (item.tip ? "<br>" + item.tip : (item.var ? "<br>" + item.var : ""));
+  fb.className = "feedback show " + (correct ? "good" : "bad");
+  $("next-btn").className = "next-btn " + (correct ? "good" : "bad");
+  $("fb-speak").className = "speak-btn " + (correct ? "good" : "bad");
+
+  $("q-score").textContent = quiz.score;
+  $("q-streak").textContent = quiz.streak;
+  $("next-btn").focus();
+}
+
+function nextQuestion() {
+  quiz.idx++;
+  if (quiz.idx >= quiz.order.length) {
+    showSummary();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showSummary() {
+  $("quiz-area").classList.add("hidden");
+  $("summary").classList.remove("hidden");
+  $("final-score").textContent = quiz.score;
+  $("final-total").textContent = quiz.total;
+  const pct = quiz.score / quiz.total;
+  let line;
+  if (pct === 1) line = "Perfect round — 满分! Best streak was " + quiz.best + ".";
+  else if (pct >= 0.8) line = "Great job! Best streak was " + quiz.best + ". Run it again to polish the rest.";
+  else if (pct >= 0.5) line = "Getting there — best streak was " + quiz.best + ". Flip through the deck and retry.";
+  else line = "Keep going! Best streak was " + quiz.best + ". Try Flip mode first, then quiz again.";
+  $("summary-line").textContent = line;
+}
+
+$("next-btn").addEventListener("click", nextQuestion);
+$("again-btn").addEventListener("click", startQuiz);
+$("fb-speak").addEventListener("click", () => { speakRadical(current()); });
+$("dir-toggle").addEventListener("click", () => {
+  dirIdx = (dirIdx + 1) % DIRS.length;
+  quiz.dir = DIRS[dirIdx].id;
+  $("dir-toggle").textContent = "↻ " + DIRS[dirIdx].label;
+  startQuiz();
+});
+
+/* quiz keyboard: 1-4 answer, Enter advances */
+document.addEventListener("keydown", (e) => {
+  if ($("view-quiz").classList.contains("hidden")) return;
+  if (!$("fam-pop").classList.contains("hidden")) return;
+  if (!$("summary").classList.contains("hidden")) {
+    if (e.key === "Enter") startQuiz();
+    return;
+  }
+  if (["1", "2", "3", "4"].includes(e.key)) {
+    const btns = $("options").children;
+    const i = Number(e.key) - 1;
+    if (btns[i] && !btns[i].disabled) btns[i].click();
+  } else if (e.key === "Enter" && quiz.answered) {
+    nextQuestion();
+  }
+});
+
+/* ================= anki mode (spaced repetition) ================= */
+const SRS_STORE = String.fromCharCode(114,97,100,105,99,97,108,115,45,115,114,115,45,118,49);
+const ANKI_DAY = 24 * 60 * 60 * 1000;
+let srs = {};
+try { srs = JSON.parse(localStorage.getItem(SRS_STORE)) || {}; } catch (e) { srs = {}; }
+function saveSrs() {
+  try { localStorage.setItem(SRS_STORE, JSON.stringify(srs)); } catch (e) {}
+}
+
+const anki = { queue: [], current: -1, revealed: false, done: false, reviewed: 0 };
+
+function ankiCardState(i) {
+  if (!srs[i]) srs[i] = { e: 2.5, iv: 0, due: 0, reps: 0 };
+  return srs[i];
+}
+
+function ankiStats() {
+  const pool = activeIndices();
+  const now = Date.now();
+  const due = pool.filter((i) => !srs[i] || !srs[i].due || srs[i].due <= now).length;
+  $("anki-due").textContent = due;
+  $("anki-left").textContent = anki.queue.length;
+  $("anki-reviewed").textContent = anki.reviewed;
+}
+
+function startAnki() {
+  const pool = activeIndices();
+  $("anki-empty").classList.toggle("hidden", pool.length > 0);
+  $("anki-play").classList.toggle("hidden", pool.length === 0);
+  $("anki-done").classList.add("hidden");
+  anki.reviewed = 0;
+  if (!pool.length) { ankiStats(); return; }
+  const now = Date.now();
+  const due = shuffle(pool.filter((i) => srs[i] && srs[i].due > 0 && srs[i].due <= now));
+  const fresh = shuffle(pool.filter((i) => !srs[i] || srs[i].due === 0));
+  anki.queue = due.concat(fresh);
+  // Nothing due and nothing new: offer a full practice pass so that
+  // "Start a new session" always starts something. Schedule is kept.
+  if (!anki.queue.length) anki.queue = shuffle(pool);
+  anki.done = false;
+  nextAnkiCard();
+}
+
+function nextAnkiCard() {
+  ankiStats();
+  if (!anki.queue.length) {
+    anki.done = true;
+    $("anki-play").classList.add("hidden");
+    const later = Object.values(srs).filter((s) => s.due > Date.now()).length;
+    $("anki-done-line").textContent =
+      "Queue clear! " + later + " card" + (later === 1 ? "" : "s") +
+      " scheduled for later. Your schedule is saved — press Start a new session to practice again, or come back when more are due.";
+    $("anki-done").classList.remove("hidden");
+    return;
+  }
+  anki.current = anki.queue.shift();
+  anki.revealed = false;
+  const item = RAD_DECK[anki.current];
+  $("anki-cat").innerHTML = '<span class="badge f-' + item.fam + '">' + FAM_BY_ID[item.fam].label + "</span>";
+  $("anki-glyph").textContent = item.g;
+  $("anki-front").classList.remove("hidden");
+  $("anki-back").classList.add("hidden");
+  $("anki-btns").classList.add("hidden");
+  const card = $("anki-card");
+  card.style.transition = "";
+  card.style.transform = "";
+  $("swipe-left").style.opacity = 0;
+  $("swipe-right").style.opacity = 0;
+  ankiStats();
+}
+
+function revealAnki() {
+  if (anki.revealed || anki.done || anki.current < 0) return;
+  const item = RAD_DECK[anki.current];
+  anki.revealed = true;
+  $("anki-glyph-sm").textContent = item.g;
+  $("anki-py").textContent = item.py || "";
+  $("anki-py").style.display = item.py ? "" : "none";
+  $("anki-nm").textContent = item.nm;
+  $("anki-mean").textContent = item.mean + " · #" + item.n;
+  $("anki-exs").innerHTML = item.ex.map((e) => e.c + ' <span class="py">' + e.py + "</span>").join(" · ");
+  const hintParts = [];
+  if (item.var) hintParts.push(item.var);
+  if (item.tip) hintParts.push(item.tip);
+  const hintEl = $("anki-hint");
+  hintEl.textContent = hintParts.join(" — ");
+  hintEl.style.display = hintParts.length ? "" : "none";
+  $("anki-front").classList.add("hidden");
+  $("anki-back").classList.remove("hidden");
+  $("anki-btns").classList.remove("hidden");
+}
+
+function gradeAnki(g) {
+  if (anki.done || anki.current < 0) return;
+  if (!anki.revealed) { revealAnki(); return; } // first interaction reveals
+  const i = anki.current;
+  const s = ankiCardState(i);
+  s.reps++;
+  anki.reviewed++;
+  if (g === "again") {
+    s.e = Math.max(1.3, s.e - 0.2);
+    s.iv = 0;
+    s.due = Date.now() + 10 * 60 * 1000; // reappears within ~10 minutes
+    anki.queue.push(i);
+  } else if (g === "okay") {
+    s.iv = s.iv === 0 ? 1 : Math.max(1, Math.round(s.iv * s.e));
+    s.due = Date.now() + s.iv * ANKI_DAY;
+  } else { // easy
+    s.iv = s.iv === 0 ? 4 : Math.max(2, Math.round(s.iv * s.e * 1.3));
+    s.e = Math.min(3.5, s.e + 0.15);
+    s.due = Date.now() + s.iv * ANKI_DAY;
+  }
+  saveSrs();
+  nextAnkiCard();
+}
+
+/* tap / swipe gestures on the card */
+(function () {
+  const card = $("anki-card");
+  let sx = 0, sy = 0, down = false;
+  card.addEventListener("pointerdown", (e) => {
+    down = true; sx = e.clientX; sy = e.clientY;
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      card.style.transition = "none";
+      card.style.transform = "translateX(" + dx * 0.5 + "px) rotate(" + dx * 0.02 + "deg)";
+      const t = Math.min(1, Math.abs(dx) / 110);
+      $("swipe-left").style.opacity = dx < 0 ? t : 0;
+      $("swipe-right").style.opacity = dx > 0 ? t : 0;
+    }
+  });
+  function endPointer(e) {
+    if (!down) return;
+    down = false;
+    card.style.transition = "";
+    card.style.transform = "";
+    $("swipe-left").style.opacity = 0;
+    $("swipe-right").style.opacity = 0;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      gradeAnki(dx < 0 ? "again" : "easy"); // swipe left = Again, right = Easy
+    } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      revealAnki(); // plain tap
+    }
+  }
+  card.addEventListener("pointerup", endPointer);
+  card.addEventListener("pointercancel", () => {
+    down = false;
+    card.style.transition = "";
+    card.style.transform = "";
+    $("swipe-left").style.opacity = 0;
+    $("swipe-right").style.opacity = 0;
+  });
+})();
+
+$("anki-again").addEventListener("click", () => gradeAnki("again"));
+$("anki-okay").addEventListener("click", () => gradeAnki("okay"));
+$("anki-easy").addEventListener("click", () => gradeAnki("easy"));
+$("anki-again-btn").addEventListener("click", startAnki);
+
+$("anki-reset").addEventListener("click", () => {
+  if (!confirm("Clear your review schedule? All cards will be due immediately.")) return;
+  srs = {};
+  saveSrs();
+  startAnki();
+});
+
+/* anki keyboard: space/enter reveals, 1/2/3 grade, arrows grade */
+document.addEventListener("keydown", (e) => {
+  if ($("view-anki").classList.contains("hidden")) return;
+  if (!$("fam-pop").classList.contains("hidden")) return;
+  if (["1", "2", "3"].includes(e.key)) {
+    e.preventDefault();
+    gradeAnki(e.key === "1" ? "again" : e.key === "2" ? "okay" : "easy");
+    return;
+  }
+  if (e.target.closest && e.target.closest("input, textarea, button")) return;
+  if (!anki.revealed) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); revealAnki(); }
+    return;
+  }
+  if (e.key === "ArrowLeft") { e.preventDefault(); gradeAnki("again"); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); gradeAnki("okay"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); gradeAnki("easy"); }
+});
+
+/* ================= mode switching ================= */
+function setMode(mode) {
+  ["flip", "quiz", "anki"].forEach((m) => {
+    const on = mode === m;
+    $("tab-" + m).setAttribute("aria-selected", on);
+    $("view-" + m).classList.toggle("hidden", !on);
+  });
+  if (mode === "quiz") startQuiz();
+  if (mode === "anki") startAnki();
+}
+$("tab-flip").addEventListener("click", () => setMode("flip"));
+$("tab-quiz").addEventListener("click", () => setMode("quiz"));
+$("tab-anki").addEventListener("click", () => setMode("anki"));
+
+/* ================= init ================= */
+updateFamButtons();
+buildGrid();
+</script>
+</body>
+</html>

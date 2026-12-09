@@ -1,7 +1,12 @@
-# 注音符號 · Zhuyin Flashcards
+# 注音符號 · Zhuyin Flashcards + 部首 · Radicals Flashcards
 
-A single-file web app for learning the 37 Zhuyin (Bopomofo) phonetic symbols.
-No build step, no dependencies — just one `index.html`.
+Two single-file web apps for learning Traditional Chinese, side by side:
+
+- **`index.html`** — the 37 Zhuyin (Bopomofo) phonetic symbols.
+- **`radicals.html`** — 99 core radicals of the 214 Kangxi set.
+
+No build step, no dependencies — each page is one self-contained HTML file,
+and a nav bar in the top-right of each page links to the other.
 
 ## Features
 
@@ -39,11 +44,50 @@ No build step, no dependencies — just one `index.html`.
   and fits the screen width — phone-friendly, with a wide space bar for tapping.
   Use the 🎯 Challenge button to hide the key hints and the 🔤 Letters button to
   hide the letter labels on the keys.
+- **✏️ Practice mode** (Keyboard tab) — toggle the **✏️ Practice** button to reveal
+  a text box + **Start** button. Type any Chinese sentence and press **Start**: the
+  sentence is shown as a strip of characters and queued one-by-one onto the same
+  keyboard. As you correctly type each character's zhuyin, that character gets
+  **struck through** in the strip, and the current character is highlighted. Finish
+  the sentence for a completion summary. Characters outside the built-in test set
+  are greyed out and skipped (the shipped test set covers 吳卓源精神分裂); the queue
+  system is designed to be extended to a full dictionary later.
+
+## Radicals page (`radicals.html`)
+
+The same flip / quiz / Anki pattern, applied to the radicals that make up
+Traditional Chinese characters:
+
+- **99 curated Kangxi radicals** (a phased core set of the 214), grouped into
+  11 meaning families: People & Body, Nature & Sky, Plants, Animals,
+  Food & Drink, Tools & Objects, Buildings & Places, Movement, Speech & Mind,
+  Money & Treasure, Basics & Numbers.
+- **Flip mode** — each card shows the radical glyph, its Kangxi number, stroke
+  count and family badge; flip it for the name + pinyin, meaning, two or three
+  example characters with pinyin, and confusion-buster tips (e.g. left 阝 =
+  阜 #170 "mound" vs right 阝 = 邑 #163 "city"; 礻 #113 "spirit/rites" vs
+  衤 #145 "clothing").
+- **Quiz mode** — four directions, cycled with the ↻ button:
+  glyph → meaning, meaning → glyph, glyph → name, and
+  **character → radical** ("which radical is in this character?"). Same
+  scoring/streak/keyboard shortcuts as the Zhuyin quiz.
+- **Anki mode** — identical spaced-repetition flow (tap/swipe/keys `1` `2`
+  `3`, ↺ Reset), with its own schedule store.
+- **🗂 Families** — the radical-page equivalent of the Zhuyin zones menu:
+  toggle families on/off and the grid, quiz, and Anki deck all narrow to what
+  you enabled. Selections persist.
+- Data is validated against Unicode's Unihan database (`kRSUnicode` radical
+  membership + `kMandarin` pinyin for every example character), so no example
+  is indexed under the wrong radical.
+
+Progress is stored under separate `localStorage` keys
+(`radicals-learned-v1`, `radicals-fams-v1`, `radicals-srs-v1`) — it never
+mixes with the Zhuyin page's progress.
 
 ## Host on GitHub Pages
 
 1. Create a new repository on GitHub (e.g. `zhuyin-flashcards`).
-2. Upload `index.html` (and this README) to the repository root:
+2. Upload `index.html`, `radicals.html` (and this README) to the repository root:
    - via the web UI: *Add file → Upload files*, or
    - via git:
      ```bash

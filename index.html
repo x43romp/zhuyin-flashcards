@@ -58,8 +58,17 @@
   }
   .brand .zh .dot { color: var(--accent); }
   .brand .en { color: var(--muted); font-size: .95rem; }
-  .tagline { color: var(--muted); font-size: .9rem; flex: 1; text-align: right; }
-  @media (max-width: 640px) { .tagline { text-align: left; flex-basis: 100%; } }
+  .tagline { color: var(--muted); font-size: .9rem; }
+  .page-nav { margin-left: auto; display: flex; gap: 6px; align-self: center; }
+  .page-nav a {
+    text-decoration: none; color: var(--muted); font-size: .88rem; font-weight: 600;
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 38px;
+    display: inline-flex; align-items: center;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .page-nav a:hover { border-color: var(--accent); color: var(--accent); }
+  .page-nav a.current { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  @media (max-width: 640px) { .page-nav { margin-left: 0; flex-basis: 100%; } }
 
   /* ---------- mode tabs ---------- */
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -338,6 +347,47 @@
   .kbd-board.hide-letters .keycap .sticker { font-size: 1.4rem; }
   .kbd-challenge input { width: 18px; height: 18px; accent-color: var(--teal); cursor: pointer; }
   .kbd-tone.no-hint .press-hint { display: none; }
+
+  /* ---------- practice mode ---------- */
+  .practice-row { display: flex; gap: 8px; align-items: center; max-width: 720px; margin: 0 auto 12px; }
+  .practice-input {
+    flex: 1 1 auto; min-width: 0;
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: var(--radius); padding: 10px 14px;
+    font-size: 1.05rem; color: var(--ink);
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", sans-serif;
+  }
+  .practice-input:focus { outline: none; border-color: var(--teal); }
+  .practice-start {
+    flex: 0 0 auto; background: var(--ink); color: var(--paper);
+    border: 1.5px solid var(--ink); border-radius: 999px;
+    padding: 10px 24px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; min-height: 44px;
+    transition: filter .12s, transform .05s;
+  }
+  .practice-start:hover { filter: brightness(1.18); }
+  .practice-start:active { transform: translateY(1px); }
+  .practice-sentence {
+    max-width: 720px; margin: 0 auto 14px;
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 12px 16px; text-align: center;
+    font-size: 1.7rem; font-weight: 600; line-height: 1.7;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans TC", serif;
+    letter-spacing: .04em;
+  }
+  .practice-sentence .ps-char {
+    display: inline-block; padding: 0 1px; border-radius: 6px;
+    transition: color .2s, background .2s, opacity .2s;
+  }
+  .practice-sentence .ps-char.done {
+    color: var(--muted); opacity: .5;
+    text-decoration: line-through; text-decoration-thickness: 2.5px; text-decoration-color: var(--accent);
+  }
+  .practice-sentence .ps-char.skip { color: var(--muted); opacity: .45; }
+  .practice-sentence .ps-char.now { background: var(--gold-soft); box-shadow: 0 0 0 2px var(--gold); }
+  .practice-note { max-width: 720px; margin: 0 auto 10px; text-align: center; color: var(--accent); font-size: .88rem; }
+
   @media (max-width: 480px) {
     .kbd-board { --gap: 4px; }
     .keycap .letter { font-size: .55rem; }
@@ -467,6 +517,10 @@
       <span class="en">Zhuyin Flashcards</span>
     </div>
     <span class="tagline">The 37 Bopomofo symbols — flip, learn, quiz.</span>
+    <nav class="page-nav" aria-label="Pages">
+      <a href="index.html" class="current" title="Zhuyin (Bopomofo) flashcards">Zhuyin</a>
+      <a href="radicals.html" title="Radicals flashcards">Radicals</a>
+    </nav>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Game mode">
@@ -601,8 +655,16 @@
           <button class="ghost-btn kbd-toggle" id="kbd-challenge-btn" aria-pressed="false" title="Hide the key hints to challenge yourself">🎯 Challenge</button>
           <button class="ghost-btn kbd-toggle" id="kbd-letters-btn" aria-pressed="false" title="Show or hide the letter labels on the keys">🔤 Letters</button>
           <button class="ghost-btn zone-btn" id="zones-btn-kbd" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
+          <button class="ghost-btn kbd-toggle" id="kbd-practice-btn" aria-pressed="false" title="Type your own Chinese sentence and practice typing it">✏️ Practice</button>
         </div>
       </div>
+
+      <div class="practice-row hidden" id="practice-row">
+        <input type="text" id="practice-input" class="practice-input" placeholder="Type a Chinese sentence, then press Start" autocomplete="off" />
+        <button type="button" class="practice-start" id="practice-start-btn">Start</button>
+      </div>
+      <div class="practice-sentence hidden" id="practice-sentence" aria-live="polite"></div>
+      <p class="practice-note hidden" id="practice-note"></p>
 
       <p id="kbd-empty" class="empty-note hidden">No zones selected. Open the Zones menu and turn on at least one group.</p>
 
@@ -1311,7 +1373,18 @@ for (const k in KBD_MAP) {
   const v = KBD_MAP[k];
   if (v !== "ˇ" && v !== "ˋ" && v !== "ˊ" && v !== "˙") SYM2KEY[v] = k;
 }
-const kbd = { queue: [], idx: 0, score: 0, streak: 0, best: 0, errors: 0, steps: [], step: 0, locked: false };
+const kbd = { queue: [], idx: 0, score: 0, streak: 0, best: 0, errors: 0, steps: [], step: 0, locked: false, mode: "deck" };
+
+/* practice-mode character data — test set (吳卓源 / 精神分裂). Each: pinyin + zhuyin symbols. */
+const PRACTICE_DATA = {
+  "吳": { py: "wú",   zy: "ㄨ" },
+  "卓": { py: "zhuó", zy: "ㄓㄨㄛ" },
+  "源": { py: "yuán", zy: "ㄩㄢ" },
+  "神": { py: "shén", zy: "ㄕㄣ" },
+  "精": { py: "jīng", zy: "ㄐㄧㄥ" },
+  "分": { py: "fēn",  zy: "ㄈㄣ" },
+  "裂": { py: "liè",  zy: "ㄌㄧㄝ" },
+};
 function kbdChallenge() { return $("kbd-challenge-btn").getAttribute("aria-pressed") === "true"; }
 $("kbd-challenge-btn").addEventListener("click", () => {
   const on = !kbdChallenge();
@@ -1365,6 +1438,9 @@ function kbdStats() {
 
 function startKbd() {
   clearTimeout(kbd._t);
+  kbd.mode = "deck";
+  $("practice-sentence").classList.add("hidden");
+  $("practice-note").classList.add("hidden");
   const pool = activeIndices();
   $("kbd-empty").classList.toggle("hidden", pool.length > 0);
   $("kbd-play").classList.toggle("hidden", pool.length === 0);
@@ -1377,8 +1453,14 @@ function startKbd() {
   renderKbdWord();
 }
 
+function kbdCurrent() {
+  const cur = kbd.queue[kbd.idx];
+  if (kbd.mode === "practice") return { ex: cur.ch, expy: cur.py, zy: cur.zy, mean: "", bopo: null };
+  return DECK[cur];
+}
+
 function renderKbdWord() {
-  const item = DECK[kbd.queue[kbd.idx]];
+  const item = kbdCurrent();
   const tone = toneFromPinyin(item.expy);
   $("kbd-word").textContent = item.ex;
   $("kbd-py").textContent = item.expy;
@@ -1404,6 +1486,7 @@ function renderKbdWord() {
   kbd.locked = false;
   kbdStats();
   updateKbdExpected();
+  if (kbd.mode === "practice") setPracticeNow();
 }
 
 function updateKbdExpected() {
@@ -1464,11 +1547,17 @@ function kbdComplete() {
   kbd.streak++;
   kbd.best = Math.max(kbd.best, kbd.streak);
   kbdStats();
+  if (kbd.mode === "practice") {
+    const cur = kbd.queue[kbd.idx];
+    if (cur.el) { cur.el.classList.remove("now"); cur.el.classList.add("done"); }
+  }
   kbd._t = setTimeout(() => {
     inp.classList.remove("ok");
     kbd.idx++;
-    if (kbd.idx >= kbd.queue.length) kbdSummary();
-    else renderKbdWord();
+    if (kbd.idx >= kbd.queue.length) {
+      if (kbd.mode === "practice") kbdPracticeDone();
+      else kbdSummary();
+    } else renderKbdWord();
   }, 900);
 }
 
@@ -1481,6 +1570,81 @@ function kbdSummary() {
     " · best streak " + kbd.best +
     " · " + kbd.errors + " typo" + (kbd.errors === 1 ? "" : "s") + ".";
 }
+
+/* ---------- practice mode logic ---------- */
+function renderPracticeSentence(text) {
+  const strip = $("practice-sentence");
+  strip.innerHTML = "";
+  const queue = [];
+  for (const ch of text) {
+    const span = document.createElement("span");
+    span.className = "ps-char";
+    span.textContent = ch;
+    const data = PRACTICE_DATA[ch];
+    if (data) queue.push({ ch: ch, py: data.py, zy: data.zy, el: span });
+    else span.classList.add("skip");
+    strip.appendChild(span);
+  }
+  strip.classList.remove("hidden");
+  return queue;
+}
+
+function setPracticeNow() {
+  $("practice-sentence").querySelectorAll(".ps-char.now").forEach((s) => s.classList.remove("now"));
+  const cur = kbd.queue[kbd.idx];
+  if (cur && cur.el) cur.el.classList.add("now");
+}
+
+function startPractice() {
+  clearTimeout(kbd._t);
+  const text = $("practice-input").value.trim();
+  const note = $("practice-note");
+  const queue = renderPracticeSentence(text);
+  if (!queue.length) {
+    $("practice-sentence").classList.add("hidden");
+    note.textContent = "No supported characters in that sentence yet — this build only knows a small test set. Try: 吳卓源精神分裂";
+    note.classList.remove("hidden");
+    return;
+  }
+  note.classList.add("hidden");
+  kbd.mode = "practice";
+  kbd.queue = queue;
+  kbd.idx = 0; kbd.score = 0; kbd.streak = 0; kbd.best = 0; kbd.errors = 0; kbd.locked = false;
+  $("kbd-empty").classList.add("hidden");
+  $("kbd-play").classList.remove("hidden");
+  $("kbd-done").classList.add("hidden");
+  $("kbd-total").textContent = queue.length;
+  renderKbdKeyboard();
+  renderKbdWord();
+  $("practice-input").blur();
+}
+
+function kbdPracticeDone() {
+  const note = $("practice-note");
+  note.textContent = "🎉 Sentence complete! " + kbd.score + " character" + (kbd.score === 1 ? "" : "s") +
+    " · best streak " + kbd.best + " · " + kbd.errors + " typo" + (kbd.errors === 1 ? "" : "s") +
+    ". Type a new sentence above to go again.";
+  note.classList.remove("hidden");
+}
+
+$("kbd-practice-btn").addEventListener("click", () => {
+  const on = $("kbd-practice-btn").getAttribute("aria-pressed") !== "true";
+  $("kbd-practice-btn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("practice-row").classList.toggle("hidden", !on);
+  if (on) {
+    const inp = $("practice-input");
+    if (!inp.value.trim()) inp.value = "吳卓源精神分裂";
+    inp.focus();
+  } else {
+    $("practice-sentence").classList.add("hidden");
+    $("practice-note").classList.add("hidden");
+    if (kbd.mode === "practice") startKbd();
+  }
+});
+$("practice-start-btn").addEventListener("click", startPractice);
+$("practice-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); startPractice(); }
+});
 
 /* keyboard input: physical keys + on-screen keycaps */
 document.addEventListener("keydown", (e) => {
