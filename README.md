@@ -18,7 +18,10 @@ page links to the other two.
   meaning, and a pronunciation hint — easy to read, no flipping. Cards you open
   are marked *learned* (saved in your browser via `localStorage`). A **🔀 Shuffle**
   button scrambles the card order (your *learned* marks stay attached to the
-  right symbols).
+  right symbols). The detail popup also shows a mini QWERTY keyboard under the
+  **🔊 Hear it** button: the key that types the symbol is highlighted in red and
+  the rest of its zone is tinted teal, so you can see where the symbol lives on
+  the physical keyboard.
 - **🔊 Auto-hear** — a **🔊 Auto** toggle in Cards, Quiz, and Anki: when it's
   on, the app speaks for you — the example word when you open a card, right
   after you pick a quiz answer, and when you reveal an Anki card. Works in
