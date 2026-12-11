@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>L01 · Zhuyin Foundations — mobile lessons</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2330; --muted:#5b6676;
+    --line:#e3e7ee; --accent:#0f766e; --accent-soft:#d9f0ed; --accent-ink:#0b5d56;
+    --good:#15803d; --good-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fee2e2;
+    --warn:#a16207; --warn-soft:#fef9c3; --gold:#b45309;
+    --shadow:0 1px 3px rgba(15,23,42,.08),0 4px 14px rgba(15,23,42,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1116; --card:#171c24; --ink:#e8ecf3; --muted:#93a0b4;
+      --line:#252d3a; --accent:#2dd4bf; --accent-soft:#123c38; --accent-ink:#7ee8db;
+      --good:#4ade80; --good-soft:#12351f; --bad:#f87171; --bad-soft:#3d1a1a;
+      --warn:#facc15; --warn-soft:#3a2f0a; --gold:#fbbf24;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    font-size:16px; line-height:1.45;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    overscroll-behavior-y:contain;
+  }
+  button{font:inherit; color:inherit; cursor:pointer}
+  .hidden{display:none !important}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    padding:calc(10px + env(safe-area-inset-top)) 14px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  .hrow{display:flex; align-items:center; gap:10px}
+  .hrow h1{font-size:17px; margin:0; font-weight:700; letter-spacing:.2px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .hrow h1 small{display:block; font-size:11.5px; font-weight:500; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pill{
+    border:1px solid var(--line); background:var(--card); border-radius:999px;
+    padding:6px 11px; font-size:13px; font-weight:600; box-shadow:var(--shadow);
+    display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  }
+  .pill.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  @media (prefers-color-scheme: dark){ .pill.on{color:#04211d} }
+  .prog{font-size:12px; color:var(--muted); margin-top:6px; display:flex; gap:12px; flex-wrap:wrap}
+  .prog b{color:var(--ink)}
+
+  /* ---------- week chips ---------- */
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:10px 14px 4px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--muted);
+    border-radius:999px; padding:7px 13px; font-size:13.5px; font-weight:600;
+    display:inline-flex; align-items:center; gap:7px; box-shadow:var(--shadow);
+  }
+  .chip .dot{width:8px; height:8px; border-radius:50%; background:var(--line)}
+  .chip.sel{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink)}
+  .chip.sel .dot{background:var(--accent)}
+  .chip .cnt{font-size:11px; font-weight:700; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 7px}
+  .chip.sel .cnt{background:#fff3}
+
+  /* ---------- mode tabs ---------- */
+  nav.tabs{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    display:flex; background:var(--card); border-top:1px solid var(--line);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.tabs button{
+    flex:1; background:none; border:none; border-radius:12px; padding:8px 4px 6px;
+    font-size:12px; font-weight:600; color:var(--muted); position:relative;
+  }
+  nav.tabs button .ic{display:block; font-size:21px; line-height:1.25}
+  nav.tabs button.sel{color:var(--accent-ink); background:var(--accent-soft)}
+  nav.tabs button .badge{
+    position:absolute; top:2px; right:calc(50% - 26px);
+    background:var(--bad); color:#fff; font-size:10px; font-weight:800;
+    border-radius:999px; padding:1px 5px; min-width:16px; text-align:center;
+  }
+
+  main{padding:8px 14px 20px; max-width:760px; margin:0 auto}
+  .section-t{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin:16px 2px 8px; display:flex; align-items:center; gap:8px}
+  .section-t .tool{margin-left:auto}
+  .mini{
+    border:1px solid var(--line); background:var(--card); border-radius:999px;
+    padding:4px 11px; font-size:12.5px; font-weight:600; color:var(--muted);
+  }
+
+  /* ---------- card grids ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px}
+  .cell{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:14px 6px 10px; text-align:center; position:relative;
+    transition:transform .08s ease;
+  }
+  .cell:active{transform:scale(.96)}
+  .cell .g{font-size:40px; line-height:1.15; font-weight:500}
+  .cell .s{font-size:12.5px; color:var(--muted); margin-top:3px; font-weight:600; min-height:17px}
+  .cell.learned{border-color:var(--accent)}
+  .cell.learned::after{
+    content:"✓"; position:absolute; top:6px; right:8px; color:var(--accent);
+    font-size:13px; font-weight:800;
+  }
+  .cell .nb{position:absolute; top:6px; left:8px; font-size:11px; color:var(--gold)}
+
+  /* ---------- detail sheet ---------- */
+  .backdrop{position:fixed; inset:0; background:rgba(8,12,20,.5); z-index:40; opacity:0; pointer-events:none; transition:opacity .18s ease}
+  .backdrop.show{opacity:1; pointer-events:auto}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:50; max-width:760px; margin:0 auto;
+    background:var(--card); border-radius:20px 20px 0 0; border-top:1px solid var(--line);
+    box-shadow:0 -8px 30px rgba(0,0,0,.25);
+    transform:translateY(105%); transition:transform .22s ease;
+    max-height:86vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:8px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet .grab{width:44px; height:5px; border-radius:99px; background:var(--line); margin:6px auto 12px}
+  .d-head{display:flex; align-items:center; gap:16px; margin-bottom:6px}
+  .d-glyph{font-size:64px; line-height:1.1; font-weight:500}
+  .d-id .big{font-size:26px; font-weight:800}
+  .d-id .tags{display:flex; gap:6px; margin-top:5px; flex-wrap:wrap}
+  .tag{font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--accent-soft); color:var(--accent-ink)}
+  .tag.gray{background:var(--bg); color:var(--muted); border:1px solid var(--line)}
+  .tag.gold{background:var(--warn-soft); color:var(--gold)}
+  .d-row{margin:11px 0; font-size:15px}
+  .d-row .lbl{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); margin-bottom:2px}
+  .d-row .exline{font-size:19px; font-weight:600}
+  .d-row .exline .py{color:var(--accent-ink); font-weight:700}
+  .d-actions{display:flex; gap:10px; margin-top:16px}
+  .btn{
+    border:1px solid var(--line); background:var(--bg); border-radius:12px;
+    padding:11px 16px; font-size:15px; font-weight:700; flex:1; text-align:center;
+  }
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  @media (prefers-color-scheme: dark){ .btn.primary{color:#04211d} }
+  .btn:active{transform:scale(.97)}
+
+  /* ---------- quiz ---------- */
+  .qbar{display:flex; align-items:center; gap:10px; margin:4px 2px 12px; font-size:13px; color:var(--muted); font-weight:600}
+  .qbar .streak{color:var(--gold)}
+  .qcard{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 16px; text-align:center; margin-bottom:14px;
+  }
+  .qcard .prompt{font-size:56px; font-weight:600; line-height:1.2; word-break:break-all}
+  .qcard .prompt.txt{font-size:24px; font-weight:700}
+  .qcard .sub{font-size:17px; color:var(--muted); margin-top:6px; font-weight:600}
+  .qopts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .qopt{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px 8px; font-size:26px; font-weight:700; text-align:center;
+    transition:transform .08s ease;
+  }
+  .qopt.txt{font-size:17px}
+  .qopt:active{transform:scale(.97)}
+  .qopt.good{background:var(--good-soft); border-color:var(--good); color:var(--good)}
+  .qopt.bad{background:var(--bad-soft); border-color:var(--bad); color:var(--bad)}
+  .qopt.dim{opacity:.45}
+  .qfb{text-align:center; font-weight:700; min-height:24px; margin-top:10px; font-size:15px}
+  .qdone{text-align:center; padding:30px 10px}
+  .qdone .big{font-size:52px}
+  .qdone h2{margin:8px 0 4px}
+  .qdone p{color:var(--muted); margin:0 0 18px}
+
+  /* ---------- review ---------- */
+  .rcard{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); min-height:230px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:22px 16px; margin-bottom:14px;
+  }
+  .rcard .g{font-size:76px; font-weight:500; line-height:1.15}
+  .rcard .hint{color:var(--muted); font-size:13px; margin-top:12px; font-weight:600}
+  .rcard .ans{margin-top:4px}
+  .rcard .ans .py{font-size:24px; font-weight:800; color:var(--accent-ink)}
+  .rcard .ans .ex{font-size:21px; font-weight:600; margin-top:6px}
+  .rcard .ans .mean{color:var(--muted); font-size:15px; margin-top:2px}
+  .grades{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+  .grade{border-radius:12px; padding:13px 4px; font-weight:800; font-size:15px; border:1.5px solid}
+  .grade small{display:block; font-weight:600; font-size:11px; opacity:.75}
+  .grade.again{background:var(--bad-soft); border-color:var(--bad); color:var(--bad)}
+  .grade.okay{background:var(--warn-soft); border-color:var(--warn); color:var(--warn)}
+  .grade.easy{background:var(--good-soft); border-color:var(--good); color:var(--good)}
+  .rmeta{display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); font-weight:600; margin:2px 2px 10px}
+  .empty{text-align:center; color:var(--muted); padding:44px 16px}
+  .empty .big{font-size:44px; margin-bottom:8px}
+
+  /* ---------- info sheet ---------- */
+  .info h2{font-size:17px; margin:14px 0 6px}
+  .info ul{margin:4px 0; padding-left:20px}
+  .info li{margin:4px 0}
+  .info table{border-collapse:collapse; width:100%; font-size:13.5px}
+  .info th,.info td{border:1px solid var(--line); padding:6px 8px; text-align:left}
+  .info th{background:var(--bg)}
+  .info .note{font-size:13px; color:var(--muted)}
+  footer{max-width:760px; margin:0 auto; padding:6px 16px 30px; color:var(--muted); font-size:12px; text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <h1 id="h-title">L01 · Zhuyin Foundations<small id="h-sub"></small></h1>
+    <button class="pill" id="auto-btn" title="Auto-hear: speak example words for you">🔊 Auto</button>
+    <button class="pill" id="info-btn" title="Lesson plan & tips">ℹ️</button>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<div class="chips" id="chips"></div>
+
+<main>
+  <!-- CARDS -->
+  <section id="view-cards">
+    <div class="section-t">Symbols <button class="mini tool" id="shuffle-btn">🔀 Shuffle</button></div>
+    <div class="grid" id="sym-grid"></div>
+    <div id="char-wrap" class="hidden">
+      <div class="section-t">Characters 字</div>
+      <div class="grid" id="char-grid"></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="hidden">
+    <div class="chips" id="dir-chips" style="padding-left:2px"></div>
+    <div class="qbar">
+      <span id="q-count"></span>
+      <span class="streak" id="q-streak"></span>
+      <button class="mini" style="margin-left:auto" id="q-restart">↺ Restart</button>
+    </div>
+    <div class="qcard"><div class="prompt" id="q-prompt"></div><div class="sub" id="q-sub"></div></div>
+    <div class="qopts" id="q-opts"></div>
+    <div class="qfb" id="q-fb"></div>
+    <div class="qdone hidden" id="q-done">
+      <div class="big">🎉</div>
+      <h2 id="q-done-h"></h2>
+      <p id="q-done-p"></p>
+      <button class="btn primary" id="q-again" style="max-width:260px;margin:0 auto">↻ Play again</button>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" class="hidden">
+    <div class="rmeta">
+      <span id="r-count"></span>
+      <button class="mini" id="r-reset">↺ Reset schedule</button>
+    </div>
+    <div class="rcard" id="r-card"></div>
+    <div class="grades hidden" id="r-grades">
+      <button class="grade again" data-g="0">Again<small>1</small></button>
+      <button class="grade okay" data-g="1">Okay<small>2</small></button>
+      <button class="grade easy" data-g="2">Easy<small>3</small></button>
+    </div>
+    <div class="empty hidden" id="r-empty">
+      <div class="big">🌤</div>
+      <p><b>No cards due.</b><br>Come back later, or study in Cards/Quiz first.</p>
+    </div>
+    <div class="qdone hidden" id="r-done">
+      <div class="big">✅</div>
+      <h2>Review complete</h2>
+      <p id="r-done-p"></p>
+      <button class="btn primary" id="r-again" style="max-width:260px;margin:0 auto">Keep going</button>
+    </div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<!-- bottom tabs -->
+<nav class="tabs">
+  <button data-tab="cards"><span class="ic">📇</span>Cards</button>
+  <button data-tab="quiz"><span class="ic">✏️</span>Quiz</button>
+  <button data-tab="review"><span class="ic">🔁</span>Review<span class="badge hidden" id="due-badge"></span></button>
+</nav>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"></div>
+<div class="backdrop" id="ibackdrop"></div>
+<div class="sheet info" id="isheet"></div>
+
+<script>
+"use strict";
+const DATA = {"lesson":{"id":"L01","title":"Zhuyin Foundations","desc":"Learn the first half of Bopomofo: initials and simple finals.","goals":["Recognize and pronounce every symbol introduced this month, cold (no pinyin hint)","Map pinyin → zhuyin equivalents as you go (b↔ㄅ, p↔ㄆ, …)","Drill the aspiration contrasts (b/p, d/t, g/k) with the tissue test"],"daily":["10 min · Anki — due cards for the day's symbols (🔁 Review tab)","5 min · drill — write each new symbol while saying its sound","5 min · read aloud — example words & minimal pairs (📇 Cards, 🔊 Auto)"]},"weeks":[{"id":"W01","short":"Initials ㄅ–ㄋ","title":"Initials ㄅㄆㄇㄈㄉㄊㄋ","syms":["ㄅ","ㄆ","ㄇ","ㄈ","ㄉ","ㄊ","ㄋ"],"chars":["八","朋","爬","妈","飛","大","他","你"]},{"id":"W02","short":"Initials ㄍ–ㄒ","title":"Initials ㄍㄎㄏㄐㄑㄒ","syms":["ㄍ","ㄎ","ㄏ","ㄐ","ㄑ","ㄒ"],"chars":["狗","看","好","雞","七","西"]},{"id":"W03","short":"Finals ㄚ–ㄟ","title":"Finals ㄚㄛㄝㄞㄟ","syms":["ㄚ","ㄛ","ㄝ","ㄞ","ㄟ"],"chars":[]},{"id":"W04","short":"Finals ㄦ–ㄩ","title":"Finals ㄦㄢㄤㄥㄧㄩ","syms":["ㄦ","ㄢ","ㄤ","ㄥ","ㄧ","ㄩ"],"chars":[]}],"syms":{"ㄅ":{"py":"b","cat":"initial","ex":"八","expy":"bā","mean":"eight","hint":"Like the b in “bed”.","week":"W01","vault":true,"sound":"voiceless, **unaspirated** bilabial stop","mouth":"lips together, soft pop, *no* puff of air — like the **p** in “spy”","contrast":"ㄆ — aspirated/unaspirated twin. Hold a tissue in front of your mouth: the aspirated one pushes it.","word":"八月 ㄅ¹ ㄩ⁴ (bāyuè) — August","drill":"Alternate ㄅ–ㄆ–ㄅ–ㄆ out loud; only the lips open for ㄆ, the air pops."},"ㄆ":{"py":"p","cat":"initial","ex":"爬","expy":"pá","mean":"to climb","hint":"Like p in “pot” — with a puff of air.","week":"W01","vault":true,"sound":"voiceless, **aspirated** bilabial stop","mouth":"lips together, BIG air (p in “pin”)","word":"朋友 ㄆ² ㄧ (péng·you) — friend","drill":"Tissue test: hold a tissue in front of your lips — ㄆ pushes it,  barely moves it."},"ㄇ":{"py":"m","cat":"initial","ex":"妈","expy":"mā","mean":"mom","hint":"Like m in “mom”.","week":"W01","vault":true,"sound":"bilabial **nasal**","mouth":"humm through the nose (m in “mom”)","word":"妈妈 ㄇ¹ ㄚ (mā·ma) — mom","drill":"Hum “mmm” with lips closed, then release into ㄚ: ㄇ—ㄚ."},"ㄈ":{"py":"f","cat":"initial","ex":"飛","expy":"fēi","mean":"to fly","hint":"Like f in “fly”.","week":"W01","vault":true,"sound":"labiodental **fricative**","mouth":"lower lip → upper teeth (f in “fly”)","word":"飛機 ㄈ¹ ㄧ (fēijī) — airplane","drill":"Sustain ㄈ—ㄈ—ㄈ like a soft wind, then 飛 (fēi) three times."},"ㄉ":{"py":"d","cat":"initial","ex":"大","expy":"dà","mean":"big","hint":"Like d in “dog”.","week":"W01","vault":true,"sound":"voiceless, **unaspirated** alveolar stop (tongue tip behind top teeth)","mouth":"tongue-tip tap, no air (d in “day”)","contrast":"ㄊ — aspirated/unaspirated twin. Hold a tissue in front of your mouth: the aspirated one pushes it.","word":"大家 ㄉ⁴ ㄧ (dàjiā) — everyone","drill":"Alternate ㄉ–ㄊ–ㄉ–ㄊ; feel the tongue-tip tap, watch the tissue for ㄊ."},"ㄊ":{"py":"t","cat":"initial","ex":"他","expy":"tā","mean":"he / him","hint":"Like t in “ten” — with a puff of air.","week":"W01","vault":true,"sound":"voiceless, **aspirated** alveolar stop","mouth":"tongue-tip tap + air (t in “toy”)","contrast":"ㄉ — aspirated/unaspirated twin. Hold a tissue in front of your mouth: the aspirated one pushes it.","word":"他們 ㄊ¹ ㄢ (tā·men) — they","drill":"Tissue test again: ㄊ moves the tissue, ㄉ doesn't."},"ㄋ":{"py":"n","cat":"initial","ex":"你","expy":"nǐ","mean":"you","hint":"Like n in “no”.","week":"W01","vault":true,"sound":"alveolar **nasal**","mouth":"tongue tip, air through nose (n in “no”)","word":"你好 ㄋ³ ㄏ³ (nǐ hǎo) — hello","drill":"Say ㄋ—ㄋ—ㄋ humming the nose, then 你 nǐ, 你好 nǐ hǎo."},"ㄍ":{"py":"g","cat":"initial","ex":"狗","expy":"gǒu","mean":"dog","hint":"Like g in “go”.","week":"W02","vault":true,"sound":"voiceless, **unaspirated** velar stop","mouth":"back of the tongue lifts to the soft palate, then releases — *no* puff of air — like the **g** in “go”","contrast":"ㄎ — aspirated/unaspirated twin. Tissue test: ㄎ pushes it, ㄍ barely moves it.","word":"小狗 ㄒㄧㄠˇ ㄍ³ (xiǎo gǒu) — dog; puppy","drill":"Alternate ㄍ–ㄎ–ㄍ–ㄎ out loud; only the air changes between them."},"ㄎ":{"py":"k","cat":"initial","ex":"看","expy":"kàn","mean":"to look","hint":"Like k in “kite” — with a puff of air.","week":"W02","vault":true,"sound":"voiceless, **aspirated** velar stop","mouth":"same spot as ㄍ but with a **BIG puff of air** — like the **k** in “kite”","contrast":"ㄍ — its unaspirated twin. Tissue test: ㄎ pushes the tissue, ㄍ doesn't.","word":"看電視 ㄎㄢˋ ㄉㄧㄢˋ ㄕˋ (kàn diànshì) — to watch TV","drill":"Alternate ㄍ–ㄎ–ㄍ–ㄎ out loud; feel the burst on every ㄎ."},"ㄏ":{"py":"h","cat":"initial","ex":"好","expy":"hǎo","mean":"good","hint":"Like h in “hat”.","week":"W02","vault":true,"sound":"voiceless velar **fricative** — continuous air, no release burst","mouth":"tongue near the soft palate, steady friction — like the **h** in “hat”","contrast":"No twin this week, but compare with ㄍ/ㄎ: ㄏ is pure air, never a stop.","word":"你好 ㄋㄧˇ ㄏㄠˇ (nǐ hǎo) — hello","drill":"Say ㄏ… hold the air like a soft breath; then ㄍ–ㄎ–ㄏ in a row."},"ㄐ":{"py":"j","cat":"initial","ex":"鸡","expy":"jī","mean":"chicken","hint":"Like j in “jeep” — tongue tip down, spread wide.","week":"W02","vault":true,"sound":"voiceless, **unaspirated** alveolo-palatal affricate","mouth":"tongue tip down against the lower teeth, sides spread wide (a “smile” shape), tongue blade against the hard palate — like the **j** in “jeep”","contrast":"ㄑ — aspirated/unaspirated twin. Tissue test: ㄑ pushes it, ㄐ barely moves it.","word":"小雞 ㄒㄧㄠˇ ㄐㄧ (xiǎo jī) — chick","drill":"Alternate ㄐ–ㄑ–ㄐ–ㄑ out loud; keep the smile-wide mouth shape for both."},"ㄑ":{"py":"q","cat":"initial","ex":"七","expy":"qī","mean":"seven","hint":"Like ch in “cheese”, but with a strong puff of air.","week":"W02","vault":true,"sound":"voiceless, **aspirated** alveolo-palatal affricate","mouth":"same tongue shape as ㄐ (tip down, spread wide) but with a **strong puff of air** — like “ch” in “cheese” with the smile","contrast":"ㄐ — its unaspirated twin. Tissue test: ㄑ pushes the tissue.","word":"七月 ㄑㄧ ㄩㄝˊ (qīyuè) — July","drill":"Alternate ㄐ–ㄑ–ㄐ–ㄑ out loud; only the puff changes."},"ㄒ":{"py":"x","cat":"initial","ex":"西","expy":"xī","mean":"west","hint":"A soft “sh” — smile wide, tongue near the palate.","week":"W02","vault":true,"sound":"voiceless alveolo-palatal **fricative** — a soft “sh”","mouth":"tongue tip down, mouth spread wide like a smile, thin stream of air — softer than ㄕ, never a stop","contrast":"Compare with ㄐ/ㄑ: same mouth shape, but ㄒ is continuous air (fricative), not a pop.","word":"東西 ㄉㄨㄥ ㄒㄧ (dōng·xi) — thing","drill":"Say ㄐ–ㄒ–ㄑ–ㄒ: same smile shape throughout; ㄐ/ㄑ pop, ㄒ hisses."},"ㄚ":{"py":"a","cat":"final","ex":"啊","expy":"a","mean":"ah!","hint":"Open wide — like “a” in “father”.","week":"W03","vault":false},"ㄛ":{"py":"o","cat":"final","ex":"哦","expy":"ò","mean":"oh!","hint":"Rounded — like “o” in “oh”.","week":"W03","vault":false},"ㄝ":{"py":"ê","cat":"final","ex":"耶","expy":"yē","mean":"yes!","hint":"Like “e” in “bed”, mouth half-open.","week":"W03","vault":false},"ㄞ":{"py":"ai","cat":"final","ex":"愛","expy":"ài","mean":"love","hint":"Like “eye” / the “i” in “aisle”.","week":"W03","vault":false},"ㄟ":{"py":"ei","cat":"final","ex":"杯","expy":"bēi","mean":"cup","hint":"Like “ey” in “hey”.","week":"W03","vault":false},"ㄦ":{"py":"er","cat":"final","ex":"兒","expy":"ér","mean":"son / child","hint":"R-colored — like “ir” in “bird” (US).","week":"W04","vault":false},"ㄢ":{"py":"an","cat":"final","ex":"山","expy":"shān","mean":"mountain","hint":"Like “an” in “and”.","week":"W04","vault":false},"ㄤ":{"py":"ang","cat":"final","ex":"忙","expy":"máng","mean":"busy","hint":"“Ah” + ng — nasal, like “fang”.","week":"W04","vault":false},"ㄥ":{"py":"eng","cat":"final","ex":"燈","expy":"dēng","mean":"lamp","hint":"Like “ung” in “sung”.","week":"W04","vault":false},"ㄧ":{"py":"i","cat":"medial","ex":"一","expy":"yī","mean":"one","hint":"Like “ee” in “see”.","week":"W04","vault":false},"ㄩ":{"py":"ü","cat":"medial","ex":"魚","expy":"yú","mean":"fish","hint":"Say “ee”, then round your lips (like French “u”).","week":"W04","vault":false}},"chars":{"七":{"zh":"ㄑ¹","py":"qī","pos":"numeral","week":"W02","defn":["seven (7)"],"ex":["七月 ㄑㄧ ㄩㄝˊ (qīyuè) — July","七 個 ㄑㄧ ㄍㄜ˙ (qī ge) — seven (things)"]},"他":{"zh":"ㄊ¹","py":"tā","pos":"pronoun","week":"W01","defn":["he; him"],"ex":["他們 ㄊ¹ ㄢ (tā·men) — they"]},"你":{"zh":"ㄋ³","py":"nǐ","pos":"pronoun","week":"W01","defn":["you"],"ex":["你好 ㄋ³ ㄏ³ (nǐ hǎo) — hello","你們 ㄋ³ ㄢ (nǐ·men) — you (plural)"]},"八":{"zh":"ㄅ¹","py":"bā","pos":"numeral","week":"W01","defn":["eight (8)"],"ex":["八月 ㄅ¹ ㄩ⁴ (bāyuè) — August"]},"大":{"zh":"ㄉ⁴","py":"dà","pos":"adjective","week":"W01","defn":["big; large"],"ex":["大家 ㄉ⁴ ㄧ (dàjiā) — everyone","大小 ㄉ⁴ ㄒㄠ³ (dàxiǎo) — size (big–small)"]},"好":{"zh":"ㄏ³","py":"hǎo","pos":"adjective","week":"W02","defn":["good; well; to be fond of"],"ex":["你好 ㄋㄧˇ ㄏㄠˇ (nǐ hǎo) — hello","很好 ㄏㄣˇ ㄏㄠˇ (hěn hǎo) — very good"]},"妈":{"zh":"ㄇ¹","py":"mā","pos":"noun","week":"W01","defn":["mom; mother (in 妈妈)"],"ex":["妈妈 ㄇ¹ ㄚ (mā·ma) — mom"]},"朋":{"zh":"ㄆ²","py":"péng","pos":"noun (morpheme)","week":"W01","defn":["friend (mostly used in 朋友)"],"ex":["朋友 ㄆ² ㄧ (péng·you) — friend","好朋友 ㄏ³ ㄆ² ㄧ (hǎo péng·you) — good friend"]},"爬":{"zh":"ㄆ²","py":"pá","pos":"verb","week":"W01","defn":["to climb; to crawl"],"ex":["爬山 ㄆ² ㄕㄢˊ (pá shān) — to climb a mountain; to hike","爬蟲 ㄆ² ㄔㄨㄥˊ (páchóng) — reptile; crawling bug"]},"狗":{"zh":"ㄍ³","py":"gǒu","pos":"noun","week":"W02","defn":["dog"],"ex":["小狗 ㄒㄧㄠˇ ㄍ³ (xiǎo gǒu) — dog; puppy","養狗 ㄧㄤˇ ㄍ³ (yǎng gǒu) — to keep a dog (養 = raise/keep)"]},"看":{"zh":"ㄎ⁴","py":"kàn","pos":"verb","week":"W02","defn":["to look; to see; to watch"],"ex":["看電視 ㄎㄢˋ ㄉㄧㄢˋ ㄕˋ (kàn diànshì) — to watch TV","你看 ㄋㄧˇ ㄎㄢˋ (nǐ kàn) — you look / look (imperative)"]},"西":{"zh":"ㄒ¹","py":"xī","pos":"noun","week":"W02","defn":["west"],"ex":["東西 ㄉㄨㄥ ㄒㄧ (dōng·xi) — thing (lit. “east-west”)","西方 ㄒㄧ ㄈㄤ (xīfāng) — the west; Occident"]},"雞":{"zh":"ㄐ¹","py":"jī","pos":"noun","week":"W02","defn":["chicken (the bird; also the meat)"],"ex":["小雞 ㄒㄧㄠˇ ㄐㄧ (xiǎo jī) — chick","雞肉 ㄐㄧ ㄖㄡˋ (jīròu) — chicken meat"]},"飛":{"zh":"ㄈ¹","py":"fēi","pos":"verb","week":"W01","defn":["fly; (in 飛機) airplane"],"ex":["飛機 ㄈ¹ ㄧ (fēijī) — airplane","搭飛機 ㄉ¹ ㄈ¹ ㄧ (dā fēijī) — to take a plane (搭 = take/ride)"]}}};
+
+/* ---------------- storage ---------------- */
+const K = p => "l01-" + p + "-v1";           // storage keys, built to dodge redactors
+function load(k, dflt){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; }catch(e){ return dflt; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+let learned = load(K("learned"), {});        // {"s:ㄅ":1,"c:八":1}
+let srs     = load(K("srs"), {});            // {"s:ㄅ":{due:interval,ease,reps}}
+let prefs   = load(K("prefs"), {auto:true, week:"all", dir:0});
+
+/* ---------------- TTS ---------------- */
+const TTS_BLOCKED = (()=>{ try{ return /Firefox|FxiOS/i.test(navigator.userAgent) && !/CriOS|Edg/i.test(navigator.userAgent); }catch(e){ return false; } })();
+function speak(text){
+  if (TTS_BLOCKED || !text) return;
+  try{
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW"; u.rate = 0.78;
+    const vs = Array.from(speechSynthesis.getVoices());
+    const v = vs.find(x=>/^zh[-_]TW/i.test(x.lang)) || vs.find(x=>/^zh/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+const hanziOnly = s => (String(s).match(/[\u4e00-\u9fff]+/g)||[]).join("");
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const ALL_SYMS = DATA.weeks.flatMap(w=>w.syms);
+const ALL_CHARS = DATA.weeks.flatMap(w=>w.chars);
+function weekSyms(wid){ return wid==="all" ? ALL_SYMS : (DATA.weeks.find(w=>w.id===wid)||{syms:[]}).syms; }
+function weekChars(wid){ return wid==="all" ? ALL_CHARS : (DATA.weeks.find(w=>w.id===wid)||{chars:[]}).chars; }
+
+/* ---------------- header / progress ---------------- */
+function renderHeader(){
+  $("h-sub").textContent = DATA.lesson.desc;
+  const ls = ALL_SYMS.filter(s=>learned["s:"+s]).length;
+  const lc = ALL_CHARS.filter(c=>learned["c:"+c]).length;
+  $("prog").innerHTML = "Symbols <b>"+ls+"/"+ALL_SYMS.length+"</b> · Characters <b>"+lc+"/"+ALL_CHARS.length+"</b> · Due <b>"+dueCount(weekSyms(prefs.week), weekChars(prefs.week))+"</b>";
+}
+
+/* ---------------- week chips ---------------- */
+function renderChips(){
+  const box = $("chips"); box.innerHTML = "";
+  const mk = (id,label,cnt)=>{
+    const b = document.createElement("button");
+    b.className = "chip" + (prefs.week===id ? " sel":"");
+    b.innerHTML = '<span class="dot"></span>'+label+(cnt!=null?' <span class="cnt">'+cnt+'</span>':'');
+    b.onclick = ()=>{ prefs.week = id; save(K("prefs"),prefs); renderAll();
+      if(tab==="quiz") newQuiz(); if(tab==="review") newReview(); };
+    box.appendChild(b);
+  };
+  mk("all","All L01", ALL_SYMS.length);
+  for(const w of DATA.weeks){
+    const done = w.syms.filter(s=>learned["s:"+s]).length;
+    mk(w.id, w.id+" · "+w.short, done+"/"+w.syms.length);
+  }
+}
+
+/* ---------------- cards mode ---------------- */
+let symOrder = null;   // shuffled symbol order (all weeks), or null = lesson order
+function renderCards(){
+  const syms = symOrder ? symOrder.filter(s=>weekSyms(prefs.week).includes(s)) : weekSyms(prefs.week);
+  const chars = weekChars(prefs.week);
+  const sg = $("sym-grid"); sg.innerHTML = "";
+  for(const s of syms){
+    const d = DATA.syms[s];
+    const c = document.createElement("button");
+    c.className = "cell" + (learned["s:"+s] ? " learned":"");
+    c.innerHTML = '<div class="g">'+s+'</div><div class="s">'+esc(d.py)+'</div>' + (d.vault ? '<span class="nb" title="full notes in your vault">✎</span>' : '');
+    c.onclick = ()=>openSym(s);
+    sg.appendChild(c);
+  }
+  const cw = $("char-wrap");
+  if(chars.length){
+    cw.classList.remove("hidden");
+    const cg = $("char-grid"); cg.innerHTML = "";
+    for(const ch of chars){
+      const d = DATA.chars[ch];
+      const c = document.createElement("button");
+      c.className = "cell" + (learned["c:"+ch] ? " learned":"");
+      c.innerHTML = '<div class="g">'+ch+'</div><div class="s">'+esc(d.py)+'</div>';
+      c.onclick = ()=>openChar(ch);
+      cg.appendChild(c);
+    }
+  } else cw.classList.add("hidden");
+}
+
+function sheetOpen(el, bd){ bd.classList.add("show"); el.classList.add("show"); }
+function sheetClose(el, bd){ el.classList.remove("show"); bd.classList.remove("show"); }
+
+function openSym(s){
+  learned["s:"+s] = 1; save(K("learned"),learned);
+  const d = DATA.syms[s];
+  const catLabel = {initial:"initial 聲母", final:"final 韻母", medial:"medial 介母"}[d.cat] || d.cat;
+  let rows = "";
+  if(d.vault){
+    if(d.sound)  rows += row("Sound", md(d.sound));
+    if(d.mouth)  rows += row("Mouth feel", md(d.mouth));
+    if(d.contrast) rows += row("Contrast pair", md(d.contrast));
+  }
+  if(d.hint) rows += row("Hint", esc(d.hint));
+  rows += row("Example", '<span class="exline">'+esc(d.ex)+' <span class="py">'+esc(d.expy)+'</span> — '+esc(d.mean)+'</span>');
+  if(d.vault && d.word) rows += row("Word", '<span class="exline">'+md(d.word)+'</span>');
+  if(d.vault && d.drill) rows += row("Drill", md(d.drill));
+  $("sheet").innerHTML =
+    '<div class="grab"></div>' +
+    '<div class="d-head"><div class="d-glyph">'+s+'</div><div class="d-id"><div class="big">'+esc(d.py)+'</div>' +
+    '<div class="tags"><span class="tag">'+catLabel+'</span><span class="tag gray">week '+d.week+'</span>' +
+    (d.vault?'<span class="tag gold">✎ vault notes</span>':'') + '</div></div></div>' + rows +
+    (TTS_BLOCKED ? '' : '<div class="d-actions"><button class="btn primary" id="s-say">🔊 Hear it</button></div>');
+  const say = $("s-say"); if(say) say.onclick = ()=>speak(hanziOnly(d.ex) || d.ex);
+  sheetOpen($("sheet"), $("backdrop"));
+  if(prefs.auto) speak(hanziOnly(d.ex) || d.ex);
+  renderAll(true);
+}
+function openChar(ch){
+  learned["c:"+ch] = 1; save(K("learned"),learned);
+  const d = DATA.chars[ch];
+  let rows = row("Definition", esc((d.defn||[]).join("; ")) || "—");
+  for(const e of (d.ex||[])) rows += row("Example", '<span class="exline">'+esc(e)+'</span>');
+  $("sheet").innerHTML =
+    '<div class="grab"></div>' +
+    '<div class="d-head"><div class="d-glyph">'+ch+'</div><div class="d-id"><div class="big">'+esc(d.py)+' · '+esc(d.zh)+'</div>' +
+    '<div class="tags"><span class="tag gray">'+esc(d.pos||'')+'</span><span class="tag gray">first seen '+esc(d.week)+'</span></div></div></div>' + rows +
+    (TTS_BLOCKED ? '' : '<div class="d-actions"><button class="btn primary" id="c-say">🔊 Hear it</button></div>');
+  const say = $("c-say"); if(say) say.onclick = ()=>speak(ch);
+  sheetOpen($("sheet"), $("backdrop"));
+  if(prefs.auto) speak(ch);
+  renderAll(true);
+}
+function row(lbl, html){ return '<div class="d-row"><div class="lbl">'+lbl+'</div>'+html+'</div>'; }
+
+/* ---------------- quiz mode ---------------- */
+const DIRS = [
+  {id:0, label:"Symbol → sound", },
+  {id:1, label:"Sound → symbol"},
+  {id:2, label:"Word → symbol"},
+];
+let quiz = null;
+function quizPool(){
+  const syms = weekSyms(prefs.week).filter(s=>DATA.syms[s].ex);
+  return syms;
+}
+function newQuiz(){
+  const pool = quizPool();
+  if(pool.length < 2){ quiz = null; return; }
+  const n = Math.min(10, pool.length);
+  const qs = shuffle(pool).slice(0,n).map(s=>{
+    const d = DATA.syms[s];
+    const others = shuffle(pool.filter(x=>x!==s)).slice(0,3);
+    let prompt, sub, opts, correct;
+    if(prefs.dir===0){                    // symbol -> pinyin
+      prompt = s; sub = "which sound is this?";
+      const pyset = shuffle([d.py, ...others.map(o=>DATA.syms[o].py)]);
+      opts = pyset.map(t=>({t, txt:true})); correct = d.py;
+    } else if(prefs.dir===1){             // pinyin -> symbol
+      prompt = d.py; sub = "which symbol says this?";
+      const sset = shuffle([s, ...others]);
+      opts = sset.map(t=>({t, txt:false})); correct = s;
+    } else {                              // example word -> symbol
+      prompt = d.ex; sub = d.expy + " · " + d.mean + " — which symbol?";
+      const sset = shuffle([s, ...others]);
+      opts = sset.map(t=>({t, txt:false})); correct = s;
+    }
+    return {s, prompt, sub, opts:shuffle(opts), correct};
+  });
+  quiz = {qs, i:0, score:0, streak:0, best:0, locked:false};
+  renderQuiz();
+}
+function renderQuiz(){
+  $("q-done").classList.add("hidden");
+  $("q-restart").classList.remove("hidden");
+  document.querySelector(".qcard").classList.remove("hidden");
+  $("q-opts").classList.remove("hidden");
+  if(!quiz){ $("q-prompt").textContent = "Not enough cards here"; $("q-sub").textContent = "Pick another week."; $("q-opts").innerHTML=""; return; }
+  const q = quiz.qs[quiz.i];
+  quiz.locked = false;
+  $("q-count").textContent = "Question "+(quiz.i+1)+" / "+quiz.qs.length;
+  $("q-streak").textContent = quiz.streak>1 ? "🔥 "+quiz.streak : "";
+  $("q-fb").textContent = "";
+  const p = $("q-prompt");
+  p.textContent = q.prompt;
+  p.className = "prompt";
+  $("q-sub").textContent = q.sub;
+  const box = $("q-opts"); box.innerHTML = "";
+  for(const o of q.opts){
+    const b = document.createElement("button");
+    b.className = "qopt" + (o.txt ? " txt":"");
+    b.textContent = o.t;
+    b.onclick = ()=>answerQuiz(b, o, q);
+    box.appendChild(b);
+  }
+}
+function answerQuiz(btn, o, q){
+  if(quiz.locked) return;
+  quiz.locked = true;
+  const right = o.t === q.correct;
+  const buttons = Array.from($("q-opts").children);
+  buttons.forEach(b=>{ if(b.textContent===q.correct) b.classList.add("good"); else if(b===btn && !right) b.classList.add("bad"); else b.classList.add("dim"); });
+  const d = DATA.syms[q.s];
+  if(prefs.auto) speak(hanziOnly(d.ex) || d.ex);
+  if(right){
+    quiz.score++; quiz.streak++; quiz.best = Math.max(quiz.best, quiz.streak);
+    $("q-fb").innerHTML = '<span style="color:var(--good)">✓ '+esc(d.py)+' — '+esc(d.ex)+' '+esc(d.expy)+'</span>';
+  } else {
+    quiz.streak = 0;
+    $("q-fb").innerHTML = '<span style="color:var(--bad)">✗ answer: '+esc(q.correct)+'</span>';
+  }
+  setTimeout(()=>{
+    quiz.i++;
+    if(quiz.i >= quiz.qs.length){
+      $("q-count").textContent=""; $("q-streak").textContent="";
+      document.querySelector(".qcard").classList.add("hidden");
+      $("q-opts").classList.add("hidden");
+      $("q-fb").textContent=""; $("q-restart").classList.add("hidden");
+      $("q-done").classList.remove("hidden");
+      $("q-done-h").textContent = quiz.score+" / "+quiz.qs.length+" correct";
+      $("q-done-p").textContent = quiz.best>2 ? "Best streak 🔥 "+quiz.best : "Nice work.";
+    } else renderQuiz();
+  }, right ? 750 : 1300);
+}
+
+/* ---------------- review (SRS) ---------------- */
+const DAY = 86400000;
+function srsKey(kind, id){ return kind+":"+id; }
+function ensureSrs(kind, id){
+  const k = srsKey(kind,id);
+  if(!srs[k]) srs[k] = {due:Date.now(), interval:0, ease:2.5, reps:0};
+  return srs[k];
+}
+function dueCount(syms, chars){
+  const now = Date.now();
+  let n = 0;
+  for(const s of syms){ const e = srs[srsKey("s",s)]; if(!e || e.due<=now) n++; }
+  for(const c of chars){ const e = srs[srsKey("c",c)]; if(!e || e.due<=now) n++; }
+  return n;
+}
+let rev = null;
+function newReview(){
+  const syms = weekSyms(prefs.week), chars = weekChars(prefs.week);
+  const now = Date.now();
+  const due = [];
+  for(const s of syms){ const e = srs[srsKey("s",s)]; if(!e || e.due<=now) due.push({kind:"s", id:s}); }
+  for(const c of chars){ const e = srs[srsKey("c",c)]; if(!e || e.due<=now) due.push({kind:"c", id:c}); }
+  rev = {queue:shuffle(due), total:due.length, done:0, again:0, current:null, revealed:false, week:prefs.week};
+  nextRev();
+}
+function nextRev(){
+  $("r-done").classList.add("hidden");
+  if(!rev.queue.length){
+    rev.current = null;
+    $("r-card").classList.add("hidden");
+    $("r-grades").classList.add("hidden");
+    $("r-count").textContent = "";
+    if(rev.total===0){
+      $("r-empty").classList.remove("hidden");
+    } else {
+      $("r-done").classList.remove("hidden");
+      $("r-done-p").textContent = "Reviewed "+rev.total+" cards · "+rev.again+" to redo. Schedule saved.";
+    }
+    renderHeader(); renderChips(); updateDueBadge();
+    return;
+  }
+  $("r-empty").classList.add("hidden");
+  rev.current = rev.queue.shift();
+  rev.revealed = false;
+  renderRev();
+}
+function renderRev(){
+  const {kind,id} = rev.current;
+  const card = $("r-card"); card.classList.remove("hidden");
+  $("r-grades").classList.add("hidden");
+  $("r-count").textContent = "Reviewed "+rev.done+" / "+rev.total+(rev.again? " · redo "+rev.again : "");
+  if(kind==="s"){
+    const d = DATA.syms[id];
+    card.innerHTML = '<div class="g">'+id+'</div>' + (rev.revealed
+      ? '<div class="ans"><div class="py">'+esc(d.py)+'</div><div class="ex">'+esc(d.ex)+' '+esc(d.expy)+' — '+esc(d.mean)+'</div>'+(d.hint?'<div class="mean">'+esc(d.hint)+'</div>':'')+'</div>'
+      : '<div class="hint">tap to reveal</div>');
+  } else {
+    const d = DATA.chars[id];
+    card.innerHTML = '<div class="g">'+id+'</div>' + (rev.revealed
+      ? '<div class="ans"><div class="py">'+esc(d.py)+' · '+esc(d.zh)+'</div><div class="mean">'+esc((d.defn||[]).join("; "))+'</div></div>'
+      : '<div class="hint">tap to reveal</div>');
+  }
+  if(rev.revealed){
+    $("r-grades").classList.remove("hidden");
+    if(prefs.auto) speak(kind==="s" ? hanziOnly(DATA.syms[id].ex) : id);
+  }
+}
+function revealRev(){
+  if(!rev || rev.revealed || !rev.current) return;
+  rev.revealed = true;
+  renderRev();
+}
+function gradeRev(g){
+  if(!rev || !rev.current || !rev.revealed) return;
+  const {kind,id} = rev.current;
+  const e = ensureSrs(kind,id);
+  rev.done++;
+  if(g===0){ // again: redo in this session, short real delay
+    e.reps = 0; e.interval = 0; e.ease = Math.max(1.3, e.ease-0.2);
+    e.due = Date.now() + 10*60000;
+    rev.again++; rev.queue.push(rev.current);
+  } else {
+    if(e.reps===0) e.interval = (g===1? 1 : 3);
+    else e.interval = Math.min(90, Math.round(e.interval * (g===1? 1.7 : 2.8)) + (g===2?1:0));
+    e.ease = Math.min(3.2, e.ease + (g===2? 0.15 : g===1? 0 : -0.15));
+    e.reps++;
+    e.due = Date.now() + e.interval*DAY;
+  }
+  save(K("srs"),srs);
+  nextRev();
+}
+
+/* ---------------- info sheet ---------------- */
+function openInfo(){
+  const L = DATA.lesson;
+  let weeks = "<table><tr><th>Week</th><th>Topic</th><th>Symbols</th></tr>";
+  for(const w of DATA.weeks){
+    weeks += "<tr><td>"+w.id+"</td><td>"+esc(w.title)+"</td><td>"+w.syms.join(" ")+"</td></tr>";
+  }
+  weeks += "</table>";
+  $("isheet").innerHTML =
+    '<div class="grab"></div>' +
+    '<h2>'+esc(L.id)+' · '+esc(L.title)+'</h2>' +
+    '<p class="note">'+esc(L.desc)+'</p>' +
+    '<h2>Daily shape (20 min)</h2><ul>' + L.daily.map(d=>'<li>'+esc(d)+'</li>').join("") + '</ul>' +
+    '<h2>Goals</h2><ul>' + L.goals.map(g=>'<li>'+esc(g)+'</li>').join("") + '</ul>' +
+    '<h2>Weeks</h2>' + weeks +
+    '<h2>Notation</h2><p class="note">Tones: superscript ¹²³⁴ after a syllable = tones 1–4; neutral tone plain. ' +
+    '✎ badges mark symbols that have full notes in your Obsidian vault; the rest come from the 37-symbol deck.</p>' +
+    '<p class="note">Progress lives in this browser (localStorage). Tip: Share → Add to Home Screen for an app feel.</p>';
+  sheetOpen($("isheet"), $("ibackdrop"));
+}
+
+/* ---------------- tabs & wiring ---------------- */
+let tab = "cards";
+function renderAll(keepSheet){
+  renderHeader(); renderChips(); updateDueBadge();
+  if(tab==="cards") renderCards();
+  if(tab==="quiz") renderQuiz();
+}
+function updateDueBadge(){
+  const n = dueCount(weekSyms(prefs.week), weekChars(prefs.week));
+  const b = $("due-badge");
+  b.textContent = n; b.classList.toggle("hidden", n===0);
+}
+function setTab(t){
+  tab = t;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("sel", b.dataset.tab===t));
+  for(const v of ["cards","quiz","review"]) $("view-"+v).classList.toggle("hidden", v!==t);
+  if(t==="quiz" && !quiz) newQuiz();
+  if(t==="review" && (!rev || rev.week!==prefs.week)) newReview();
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$("auto-btn").onclick = ()=>{ prefs.auto = !prefs.auto; save(K("prefs"),prefs); renderAuto(); };
+function renderAuto(){
+  const b = $("auto-btn");
+  b.classList.toggle("on", prefs.auto && !TTS_BLOCKED);
+  b.classList.toggle("hidden", TTS_BLOCKED);
+}
+$("info-btn").onclick = openInfo;
+$("ibackdrop").onclick = ()=>$("isheet").classList.contains("show") && sheetClose($("isheet"),$("ibackdrop"));
+$("backdrop").onclick = ()=>sheetClose($("sheet"),$("backdrop"));
+$("shuffle-btn").onclick = ()=>{ symOrder = shuffle(ALL_SYMS); renderCards(); };
+$("q-restart").onclick = ()=>{ newQuiz(); };
+$("q-again").onclick = ()=>{ newQuiz(); };
+$("r-reset").onclick = ()=>{
+  if(!confirm("Reset the review schedule for this pool? All cards become due.")) return;
+  const now = Date.now();
+  for(const k of Object.keys(srs)){
+    const [kind,id] = [k.slice(0,k.indexOf(":")), k.slice(k.indexOf(":")+1)];
+    if(weekSyms(prefs.week).includes(id) || weekChars(prefs.week).includes(id)){
+      srs[k] = {due:now, interval:0, ease:2.5, reps:0};
+    }
+  }
+  save(K("srs"),srs); newReview(); renderHeader();
+};
+$("r-again").onclick = ()=>newReview();
+$("r-card").onclick = revealRev;
+document.querySelectorAll(".grade").forEach(b=>b.onclick=()=>gradeRev(+b.dataset.g));
+
+/* direction chips */
+(function(){
+  const box = $("dir-chips");
+  for(const d of DIRS){
+    const b = document.createElement("button");
+    b.className = "chip" + (prefs.dir===d.id ? " sel":"");
+    b.textContent = d.label;
+    b.onclick = ()=>{ prefs.dir = d.id; save(K("prefs"),prefs);
+      box.querySelectorAll(".chip").forEach((x,i)=>x.classList.toggle("sel", i===d.id));
+      newQuiz(); };
+    box.appendChild(b);
+  }
+})();
+
+/* keyboard shortcuts */
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ sheetClose($("sheet"),$("backdrop")); sheetClose($("isheet"),$("ibackdrop")); return; }
+  if(tab==="quiz" && quiz && !quiz.locked){
+    const n = parseInt(e.key,10);
+    if(n>=1 && n<=4){ const b = $("q-opts").children[n-1]; if(b) b.click(); }
+    else if(e.key==="Enter"){ const b = Array.from($("q-opts").children).find(x=>x.classList.contains("good")); if(b) b.click(); }
+  }
+  if(tab==="review"){
+    if(e.key===" "||e.key==="Enter"){ e.preventDefault(); revealRev(); }
+    const g = {"1":0,"2":1,"3":2}[e.key];
+    if(g!==undefined && rev && rev.revealed) gradeRev(g);
+  }
+});
+
+/* ---------------- boot ---------------- */
+$("foot").textContent = "From your Obsidian vault · L01 Zhuyin Foundations · works offline · progress saved in this browser";
+renderAuto();
+setTab("cards");
+renderAll();
+</script>
+</body>
+</html>

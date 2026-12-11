@@ -1,10 +1,12 @@
-# 注音符號 · Zhuyin Flashcards + 部首 · Radicals Flashcards + TOCFL 詞彙
+# 注音符號 · Zhuyin Flashcards + 部首 · Radicals Flashcards + TOCFL 詞彙 + Lessons
 
-Three single-file web apps for learning Traditional Chinese, side by side:
+Four single-file web apps for learning Traditional Chinese, side by side:
 
 - **`index.html`** — the 37 Zhuyin (Bopomofo) phonetic symbols.
 - **`radicals.html`** — 99 core radicals of the 214 Kangxi set.
 - **`tocfl.html`** — the official TOCFL 華語八千詞表 vocabulary (7,517 words).
+- **`lessons.html`** — the L01 · Zhuyin Foundations lesson player, generated
+  from the personal Obsidian study vault (see below).
 
 No build step, no dependencies — each page is one HTML file (the Zhuyin page
 additionally loads its expandable dictionary, `zhuyin-dict.js`; the TOCFL page
@@ -191,12 +193,38 @@ Progress is stored under separate `localStorage` keys
 (`tocfl-bank-v1`, `tocfl-levels-v1`, `tocfl-srs-v1`) — it never mixes with the
 other pages' progress.
 
+## Lessons page (`lessons.html`)
+
+A mobile-first lesson player for **L01 · Zhuyin Foundations**, generated from
+the Obsidian study vault (weekly plans, per-symbol notes, dictionary notes):
+
+- **Weeks** — filter everything to one week (W01 ㄅㄆㄇㄈㄉㄊㄋ · W02 ㄍㄎㄏㄐㄑㄒ ·
+  W03 ㄚㄛㄝㄞㄟ · W04 ㄦㄢㄤㄥㄧㄩ) or study all of L01; per-week progress
+  counts in the chips.
+- **📇 Cards** — symbol grid + this week's character cards. Tap for a detail
+  sheet: symbols marked ✎ show the full vault note (sound, mouth feel, contrast
+  pair, example word, drill); characters show definition + example sentences
+  from the dictionary notes, with a 🔊 button.
+- **🎯 Quiz** — three directions (symbol → sound, sound → symbol, word →
+  symbol), score/streak, keys `1`–`4` + `Enter`.
+- **🔁 Review** — Anki-style spaced repetition over symbols *and* characters
+  (Again / Okay / Easy, tap or keys `1` `2` `3`), with its own schedule store;
+  a **↺ Reset schedule** button wipes it.
+- **ℹ Info** — the lesson plan: goals, the 20-minute daily shape, and the
+  week table.
+
+The file is **generated** — don't edit it by hand. It is built from the vault
+by `flashcards/build_lessons_app.py` + `lessons_template.html` (kept beside
+the study notes); re-run the builder and re-upload whenever the vault notes
+change. Progress is stored under `l01-learned-v1` / `l01-srs-v1` / `l01-prefs-v1`.
+
 ## Host on GitHub Pages
 
 1. Create a new repository on GitHub (e.g. `zhuyin-flashcards`).
 2. Upload `index.html`, `zhuyin-dict.js`, `radicals.html`, `tocfl.html`,
-   `tocfl-data.js` (and this README) to the repository root — `index.html`
-   needs `zhuyin-dict.js` beside it and `tocfl.html` needs `tocfl-data.js`:
+   `tocfl-data.js`, `lessons.html` (and this README) to the repository root —
+   `index.html` needs `zhuyin-dict.js` beside it and `tocfl.html` needs
+   `tocfl-data.js`:
    - via the web UI: *Add file → Upload files*, or
    - via git:
      ```bash
