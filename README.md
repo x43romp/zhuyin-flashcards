@@ -52,7 +52,11 @@ page links to the other two.
   summary are tracked. The on-screen keyboard is staggered like a real keyboard
   and fits the screen width — phone-friendly, with a wide space bar for tapping.
   Use the 🎯 Challenge button to hide the key hints and the 🔤 Letters button to
-  hide the letter labels on the keys.
+  hide the letter labels on the keys. The 🎵 Ignore Tones toggle skips the tone
+  step — tone keys become harmless no-ops and the word completes after the last
+  symbol — for practicing symbols alone. A key that's valid for the word but
+  already typed gives a gentle gold shake instead of the red error shake (and
+  doesn't count as a typo).
 - **✏️ Practice mode** (Keyboard tab) — toggle the **✏️ Practice** button to reveal
   a text box + **Start** button. Type any Chinese sentence and press **Start**: the
   sentence is shown as a strip of characters and queued one-by-one onto the same

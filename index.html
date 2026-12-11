@@ -362,6 +362,7 @@
   .kbd-board.hide-letters .keycap .sticker { font-size: 1.4rem; }
   .kbd-challenge input { width: 18px; height: 18px; accent-color: var(--teal); cursor: pointer; }
   .kbd-tone.no-hint .press-hint { display: none; }
+  .kbd-tone.ignored { background: var(--paper); border-color: var(--line); color: var(--muted); }
 
   /* ---------- practice mode ---------- */
   .practice-row { display: flex; gap: 8px; align-items: center; max-width: 720px; margin: 0 auto 12px; }
@@ -698,6 +699,7 @@
         <div class="kbd-controls">
           <button class="ghost-btn kbd-toggle" id="kbd-challenge-btn" aria-pressed="false" title="Hide the key hints to challenge yourself">🎯 Challenge</button>
           <button class="ghost-btn kbd-toggle" id="kbd-letters-btn" aria-pressed="false" title="Show or hide the letter labels on the keys">🔤 Letters</button>
+          <button class="ghost-btn kbd-toggle" id="kbd-notone-btn" aria-pressed="false" title="Skip the tone step — type only the bopomofo symbols">🎵 Ignore Tones</button>
           <button class="ghost-btn zone-btn" id="zones-btn-kbd" aria-haspopup="true" aria-expanded="false">🗂 Zones <span class="zcount"></span></button>
           <button class="ghost-btn kbd-toggle" id="kbd-practice-btn" aria-pressed="false" title="Type your own Chinese sentence and practice typing it">✏️ Practice</button>
         </div>
@@ -1469,6 +1471,40 @@ $("kbd-letters-btn").addEventListener("click", () => {
   $("kbd-board").classList.toggle("hide-letters", on);
 });
 
+/* ---------- ignore-tones toggle ---------- */
+function kbdIgnoreTones() { return $("kbd-notone-btn").getAttribute("aria-pressed") === "true"; }
+const TONE_KEYS = new Set(Object.values(TONE_KEY)); /* space, 6, 3, 4, 7 */
+
+$("kbd-notone-btn").addEventListener("click", () => {
+  const on = !kbdIgnoreTones();
+  $("kbd-notone-btn").setAttribute("aria-pressed", on ? "true" : "false");
+  kbdTonePill();
+  if (on && !kbd.locked && kbd.steps.length && kbd.step < kbd.steps.length) {
+    // sitting on the tone step right now? skip it (may complete the word)
+    while (kbd.step < kbd.steps.length && kbd.steps[kbd.step].type === "tone") kbd.step++;
+    if (kbd.step >= kbd.steps.length) { kbdComplete(); return; }
+  }
+  updateKbdExpected();
+});
+
+/* The tone pill under the ghost slots: normal hint, or "tone ignored" when
+   the toggle is on. Called on every word render and on toggle. */
+function kbdTonePill() {
+  const pill = $("kbd-tone");
+  if (kbdIgnoreTones()) {
+    pill.classList.add("ignored");
+    pill.innerHTML = '<span class="tmark">–</span>tone ignored';
+    return;
+  }
+  pill.classList.remove("ignored");
+  const cur = kbd.queue[kbd.idx];
+  if (!cur) return; /* no active word (summary screen etc.) */
+  const tone = toneFromPinyin(kbdCurrent().expy);
+  const keyLabel = TONE_KEY[tone] === " " ? "Space" : TONE_KEY[tone];
+  pill.innerHTML = '<span class="tmark">' + TONE_MARK[tone] + "</span>" + TONE_LABEL[tone] + '<span class="press-hint"> · press ' + keyLabel + "</span>";
+  pill.classList.toggle("no-hint", kbdChallenge());
+}
+
 function renderKbdKeyboard() {
   const board = $("kbd-board");
   if (board.childElementCount) return; // build once
@@ -1548,9 +1584,7 @@ function renderKbdWord() {
   kbd.steps = syms.map((s) => ({ key: SYM2KEY[s], type: "sym", echo: s }));
   kbd.steps.push({ key: TONE_KEY[tone], type: "tone", tone: tone, echo: tone === 1 ? "" : TONE_MARK[tone] });
   kbd.step = 0;
-  const keyLabel = TONE_KEY[tone] === " " ? "Space" : TONE_KEY[tone];
-  $("kbd-tone").innerHTML = '<span class="tmark">' + TONE_MARK[tone] + "</span>" + TONE_LABEL[tone] + '<span class="press-hint"> · press ' + keyLabel + "</span>";
-  $("kbd-tone").classList.toggle("no-hint", kbdChallenge());
+  kbdTonePill();
   const inp = $("kbd-input");
   inp.textContent = "";
   inp.className = "kbd-input";
@@ -1577,6 +1611,7 @@ function kbdPress(key) {
   if (kbd.locked) return;
   const steps = kbd.steps;
   if (kbd.step >= steps.length) return;
+  if (kbdIgnoreTones() && TONE_KEYS.has(key)) return; /* tone ignored: no error */
   const exp = steps[kbd.step];
   if (key === exp.key) {
     const inp = $("kbd-input");
@@ -1587,6 +1622,7 @@ function kbdPress(key) {
       inp.textContent += exp.echo;
     }
     kbd.step++;
+    while (kbdIgnoreTones() && kbd.step < steps.length && steps[kbd.step].type === "tone") kbd.step++;
     if (kbd.step >= steps.length) { kbdComplete(); return; }
     updateKbdExpected();
   } else {
