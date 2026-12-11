@@ -7,6 +7,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>L01 · Zhuyin Foundations — mobile lessons</title>
+<script>
+/* apply the saved theme before first paint (no flash) */
+(function(){
+  try{
+    var t = (JSON.parse(localStorage.getItem("l01-"+"prefs"+"-v1"))||{}).theme || "auto";
+    if(t!=="light" && t!=="dark") t = "auto";
+    var d = t==="auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t;
+    document.documentElement.setAttribute("data-theme", d);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.content = d==="dark" ? "#0e1116" : "#f6f7f9";
+  }catch(e){ document.documentElement.setAttribute("data-theme","light"); }
+})();
+</script>
 <style>
   :root{
     --bg:#f6f7f9; --card:#ffffff; --ink:#1c2330; --muted:#5b6676;
@@ -16,14 +29,12 @@
     --shadow:0 1px 3px rgba(15,23,42,.08),0 4px 14px rgba(15,23,42,.06);
     --radius:14px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0e1116; --card:#171c24; --ink:#e8ecf3; --muted:#93a0b4;
-      --line:#252d3a; --accent:#2dd4bf; --accent-soft:#123c38; --accent-ink:#7ee8db;
-      --good:#4ade80; --good-soft:#12351f; --bad:#f87171; --bad-soft:#3d1a1a;
-      --warn:#facc15; --warn-soft:#3a2f0a; --gold:#fbbf24;
-      --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
-    }
+  html[data-theme="dark"]{
+    --bg:#0e1116; --card:#171c24; --ink:#e8ecf3; --muted:#93a0b4;
+    --line:#252d3a; --accent:#2dd4bf; --accent-soft:#123c38; --accent-ink:#7ee8db;
+    --good:#4ade80; --good-soft:#12351f; --bad:#f87171; --bad-soft:#3d1a1a;
+    --warn:#facc15; --warn-soft:#3a2f0a; --gold:#fbbf24;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -52,7 +63,7 @@
     display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
   }
   .pill.on{background:var(--accent); border-color:var(--accent); color:#fff}
-  @media (prefers-color-scheme: dark){ .pill.on{color:#04211d} }
+  html[data-theme="dark"] .pill.on{color:#04211d}
   .prog{font-size:12px; color:var(--muted); margin-top:6px; display:flex; gap:12px; flex-wrap:wrap}
   .prog b{color:var(--ink)}
 
@@ -143,7 +154,7 @@
     padding:11px 16px; font-size:15px; font-weight:700; flex:1; text-align:center;
   }
   .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
-  @media (prefers-color-scheme: dark){ .btn.primary{color:#04211d} }
+  html[data-theme="dark"] .btn.primary{color:#04211d}
   .btn:active{transform:scale(.97)}
 
   /* ---------- quiz ---------- */
@@ -203,6 +214,17 @@
   .info th,.info td{border:1px solid var(--line); padding:6px 8px; text-align:left}
   .info th{background:var(--bg)}
   .info .note{font-size:13px; color:var(--muted)}
+  /* ---------- theme sheet ---------- */
+  .theme-opts{display:grid; gap:10px; margin-top:10px}
+  .theme-opt{
+    border:1.5px solid var(--line); background:var(--bg); border-radius:12px;
+    padding:12px 16px; font-size:15px; font-weight:700; text-align:left;
+    display:flex; align-items:center; gap:10px; color:var(--ink);
+  }
+  .theme-opt .txt{flex:1}
+  .theme-opt small{display:block; font-weight:500; color:var(--muted); font-size:12.5px; margin-top:1px}
+  .theme-opt.sel{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink)}
+  .theme-opt.sel small{color:var(--accent-ink); opacity:.85}
   footer{max-width:760px; margin:0 auto; padding:6px 16px 30px; color:var(--muted); font-size:12px; text-align:center}
 </style>
 </head>
@@ -213,6 +235,7 @@
     <h1 id="h-title">L01 · Zhuyin Foundations<small id="h-sub"></small></h1>
     <button class="pill" id="auto-btn" title="Auto-hear: speak example words for you">🔊 Auto</button>
     <button class="pill" id="info-btn" title="Lesson plan & tips">ℹ️</button>
+    <button class="pill" id="theme-btn" title="Theme: auto / light / dark">🌗</button>
   </div>
   <div class="prog" id="prog"></div>
 </header>
@@ -287,6 +310,8 @@
 <div class="sheet" id="sheet"></div>
 <div class="backdrop" id="ibackdrop"></div>
 <div class="sheet info" id="isheet"></div>
+<div class="backdrop" id="tbackdrop"></div>
+<div class="sheet" id="tsheet"></div>
 
 <script>
 "use strict";
@@ -299,7 +324,7 @@ function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 
 let learned = load(K("learned"), {});        // {"s:ㄅ":1,"c:八":1}
 let srs     = load(K("srs"), {});            // {"s:ㄅ":{due:interval,ease,reps}}
-let prefs   = load(K("prefs"), {auto:true, week:"all", dir:0});
+let prefs   = load(K("prefs"), {auto:true, week:"all", dir:0, theme:"auto"});
 
 /* ---------------- TTS ---------------- */
 const TTS_BLOCKED = (()=>{ try{ return /Firefox|FxiOS/i.test(navigator.userAgent) && !/CriOS|Edg/i.test(navigator.userAgent); }catch(e){ return false; } })();
@@ -633,6 +658,48 @@ function openInfo(){
   sheetOpen($("isheet"), $("ibackdrop"));
 }
 
+/* ---------------- theme ---------------- */
+const THEME_ICON = {auto:"🌗", light:"☀️", dark:"🌙"};
+function applyTheme(){
+  const t = THEME_ICON[prefs.theme] ? prefs.theme : "auto";
+  const resolved = t === "auto"
+    ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : t;
+  document.documentElement.setAttribute("data-theme", resolved);
+  const m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.content = resolved === "dark" ? "#0e1116" : "#f6f7f9";
+  $("theme-btn").textContent = THEME_ICON[t];
+}
+try{
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{
+    if((prefs.theme || "auto") === "auto") applyTheme();
+  });
+}catch(e){}
+function openTheme(){
+  const opts = [
+    ["auto",  "🌗 Auto",  "Follows your phone's appearance"],
+    ["light", "☀️ Light", "Bright background"],
+    ["dark",  "🌙 Dark",  "Easy on the eyes at night"],
+  ];
+  const cur = THEME_ICON[prefs.theme] ? prefs.theme : "auto";
+  $("tsheet").innerHTML =
+    '<div class="grab"></div>' +
+    '<h2 style="margin:2px 0 4px">Theme</h2>' +
+    '<div class="theme-opts">' +
+    opts.map(o =>
+      '<button class="theme-opt' + (cur===o[0] ? " sel" : "") + '" data-t="' + o[0] + '">' +
+      '<span class="txt">' + o[1] + '<small>' + o[2] + '</small></span>' +
+      (cur===o[0] ? "<b>✓</b>" : "") + "</button>"
+    ).join("") +
+    '</div>' +
+    '<p class="note" style="margin-top:12px">Auto follows your device\'s system setting and updates live if you change it.</p>';
+  $("tsheet").querySelectorAll(".theme-opt").forEach(b => b.onclick = ()=>{
+    prefs.theme = b.dataset.t; save(K("prefs"), prefs);
+    applyTheme(); openTheme();
+  });
+  sheetOpen($("tsheet"), $("tbackdrop"));
+}
+
 /* ---------------- tabs & wiring ---------------- */
 let tab = "cards";
 function renderAll(keepSheet){
@@ -660,7 +727,9 @@ function renderAuto(){
   b.classList.toggle("hidden", TTS_BLOCKED);
 }
 $("info-btn").onclick = openInfo;
+$("theme-btn").onclick = openTheme;
 $("ibackdrop").onclick = ()=>$("isheet").classList.contains("show") && sheetClose($("isheet"),$("ibackdrop"));
+$("tbackdrop").onclick = ()=>$("tsheet").classList.contains("show") && sheetClose($("tsheet"),$("tbackdrop"));
 $("backdrop").onclick = ()=>sheetClose($("sheet"),$("backdrop"));
 $("shuffle-btn").onclick = ()=>{ symOrder = shuffle(ALL_SYMS); renderCards(); };
 $("q-restart").onclick = ()=>{ newQuiz(); };
@@ -696,7 +765,7 @@ document.querySelectorAll(".grade").forEach(b=>b.onclick=()=>gradeRev(+b.dataset
 
 /* keyboard shortcuts */
 document.addEventListener("keydown", e=>{
-  if(e.key==="Escape"){ sheetClose($("sheet"),$("backdrop")); sheetClose($("isheet"),$("ibackdrop")); return; }
+  if(e.key==="Escape"){ sheetClose($("sheet"),$("backdrop")); sheetClose($("isheet"),$("ibackdrop")); sheetClose($("tsheet"),$("tbackdrop")); return; }
   if(tab==="quiz" && quiz && !quiz.locked){
     const n = parseInt(e.key,10);
     if(n>=1 && n<=4){ const b = $("q-opts").children[n-1]; if(b) b.click(); }
@@ -711,6 +780,7 @@ document.addEventListener("keydown", e=>{
 
 /* ---------------- boot ---------------- */
 $("foot").textContent = "From your Obsidian vault · L01 Zhuyin Foundations · works offline · progress saved in this browser";
+applyTheme();
 renderAuto();
 setTab("cards");
 renderAll();
