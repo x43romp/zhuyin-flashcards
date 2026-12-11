@@ -316,6 +316,7 @@
   }
   .kbd-input.ok  { border-color: var(--green); background: var(--green-soft); }
   .kbd-input.err { border-color: var(--accent); background: var(--red-soft); animation: kbdShake .3s; }
+  .kbd-input.dup { border-color: var(--gold); background: var(--gold-soft); animation: kbdShake .3s; }
   @keyframes kbdShake {
     0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); }
     40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); }
@@ -350,6 +351,8 @@
   .keycap.expected .sticker { color: var(--green); }
   .keycap.wrong { border-color: var(--accent); background: var(--red-soft); animation: kbdShake .3s; }
   .keycap.wrong .sticker { color: var(--accent); }
+  .keycap.dup { border-color: var(--gold); background: var(--gold-soft); animation: kbdShake .3s; }
+  .keycap.dup .sticker { color: var(--gold); }
   .keycap.space { width: min(96%, 620px); height: calc(var(--key-w) * 1.0); flex-direction: row; gap: 10px; }
   .keycap.space .letter { font-size: .8rem; }
   .kbd-help { text-align: center; color: var(--muted); font-size: .84rem; margin-top: 12px; }
@@ -1587,8 +1590,24 @@ function kbdPress(key) {
     if (kbd.step >= steps.length) { kbdComplete(); return; }
     updateKbdExpected();
   } else {
-    kbdWrong(key);
+    const already = steps.slice(0, kbd.step).some((s) => s.key === key);
+    if (already) kbdDuplicate(key);
+    else kbdWrong(key);
   }
+}
+
+/* Key is valid for this word but was already typed — gentle yellow nudge,
+   not counted as a typo and it doesn't break the streak. */
+function kbdDuplicate(key) {
+  document.querySelectorAll("#kbd-board .keycap").forEach((b) => {
+    if (b.dataset.key === key) {
+      b.classList.add("dup");
+      setTimeout(() => b.classList.remove("dup"), 300);
+    }
+  });
+  const inp = $("kbd-input");
+  inp.classList.add("dup");
+  setTimeout(() => inp.classList.remove("dup"), 300);
 }
 
 function kbdWrong(key) {
@@ -1609,6 +1628,7 @@ function kbdWrong(key) {
 function kbdComplete() {
   kbd.locked = true;
   const inp = $("kbd-input");
+  inp.classList.remove("err", "dup");
   inp.classList.add("ok");
   // speak(DECK[kbd.queue[kbd.idx]].ex); // TEMP: keyboard audio off (speaker peaking) — uncomment to restore
   kbd.score++;
