@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#faf6ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>L01 · Zhuyin Foundations — mobile lessons</title>
@@ -16,24 +16,25 @@
     var d = t==="auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t;
     document.documentElement.setAttribute("data-theme", d);
     var m = document.querySelector('meta[name="theme-color"]');
-    if(m) m.content = d==="dark" ? "#0e1116" : "#f6f7f9";
+    if(m) m.content = d==="dark" ? "#0e1116" : "#faf6ee";
   }catch(e){ document.documentElement.setAttribute("data-theme","light"); }
 })();
 </script>
 <style>
   :root{
-    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2330; --muted:#5b6676;
-    --line:#e3e7ee; --accent:#0f766e; --accent-soft:#d9f0ed; --accent-ink:#0b5d56;
-    --good:#15803d; --good-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fee2e2;
-    --warn:#a16207; --warn-soft:#fef9c3; --gold:#b45309;
-    --shadow:0 1px 3px rgba(15,23,42,.08),0 4px 14px rgba(15,23,42,.06);
+    /* light = the zhuyin-flashcards paper palette (index.html) */
+    --bg:#faf6ee; --card:#fffdf7; --ink:#2b2620; --muted:#8b8174;
+    --line:#e4dccd; --accent:#bf3b2b; --accent-soft:#f6e3df; --accent-ink:#8a2b1f;
+    --good:#3c7a54; --good-soft:#e0eee5; --bad:#bf3b2b; --bad-soft:#f7e2de;
+    --warn:#a37d0c; --warn-soft:#f9efcf; --gold:#96692c; --gold-soft:#f3e8d3;
+    --shadow:0 1px 2px rgba(43,38,32,.06),0 4px 14px rgba(43,38,32,.07);
     --radius:14px;
   }
   html[data-theme="dark"]{
     --bg:#0e1116; --card:#171c24; --ink:#e8ecf3; --muted:#93a0b4;
     --line:#252d3a; --accent:#2dd4bf; --accent-soft:#123c38; --accent-ink:#7ee8db;
     --good:#4ade80; --good-soft:#12351f; --bad:#f87171; --bad-soft:#3d1a1a;
-    --warn:#facc15; --warn-soft:#3a2f0a; --gold:#fbbf24;
+    --warn:#facc15; --warn-soft:#3a2f0a; --gold:#fbbf24; --gold-soft:#3a2f0a;
     --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -143,7 +144,7 @@
   .d-id .tags{display:flex; gap:6px; margin-top:5px; flex-wrap:wrap}
   .tag{font-size:11.5px; font-weight:700; border-radius:999px; padding:2px 9px; background:var(--accent-soft); color:var(--accent-ink)}
   .tag.gray{background:var(--bg); color:var(--muted); border:1px solid var(--line)}
-  .tag.gold{background:var(--warn-soft); color:var(--gold)}
+  .tag.gold{background:var(--gold-soft); color:var(--gold)}
   .d-row{margin:11px 0; font-size:15px}
   .d-row .lbl{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); margin-bottom:2px}
   .d-row .exline{font-size:19px; font-weight:600}
@@ -667,7 +668,7 @@ function applyTheme(){
     : t;
   document.documentElement.setAttribute("data-theme", resolved);
   const m = document.querySelector('meta[name="theme-color"]');
-  if(m) m.content = resolved === "dark" ? "#0e1116" : "#f6f7f9";
+  if(m) m.content = resolved === "dark" ? "#0e1116" : "#faf6ee";
   $("theme-btn").textContent = THEME_ICON[t];
 }
 try{
